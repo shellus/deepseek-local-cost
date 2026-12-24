@@ -1,0 +1,9 @@
+{
+  "name": "deepseek-local-cost",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DeepSeek 本地部署方案、满血度与成本交互式可视化看板",
+  "scripts": {
+    "dev": "python3 -m http.server 8788 --directory public"
+  }
+}

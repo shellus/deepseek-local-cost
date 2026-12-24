@@ -1,18 +1,17 @@
 # AGENTS.md
 
-本项目为纯静态单页可视化看板，核心源码位于 `public/index.html`。
+本项目为聚焦 **DeepSeek-V4.1-Flash-1214** 的纯静态三页可视化看板，核心源码位于 `public/index.html`。
 
-## 目录与入口
+## 页面与路由约定
 
-- `public/index.html`：单文件零外部依赖前端页面（HTML + CSS + 原生 JS + 动态 SVG）。
-- `.github/workflows/pages.yml`：推送 `main` 时自动部署到 GitHub Pages。
-- `package.json`：本地预览入口 `npm run dev`。
+- 通过 URL query `?page=deploy|analysis|coding` 切换三页视图，支持浏览器前进/后退与刷新恢复，并在无 query 时从 `localStorage` 恢复上次页签。
+- 提供深色/浅色两套统一 CSS 变量主题。
 
 ## 开发与校验
 
 - 本地预览：`npm run dev`（监听 `127.0.0.1:8788`）。
-- 修改 `<script>` 后需校验 JS 语法无误（例如使用 `node` 提取 `<script>` 并 `new Function(...)` 校验）。
-- 涉及模型参数、硬件报价与官方 API 价格更新时，须交叉核验官方定价或公开渠道报价，并在页面底部折叠区更新核验日期与口径说明。
+- 修改 `<script>` 后须使用 `node` 提取 `<script>` 做 `new Function(...)` 语法校验。
+- 模型参数、开源状态、跑分与价格必须经官方或权威公开源核验，严禁编造或凭单源推断。
 
 ## 发布与边界
 

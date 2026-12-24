@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DeepSeek 本地部署 · 方案×满血度×成本 看板</title>
+<title>DeepSeek-V4.1-Flash-1214 · 本地部署成本、演进与 Coding 定位</title>
 <style>
   :root {
     --bg: #0b0f17;
@@ -19,6 +19,7 @@
     --rose: #fb7185;
     --violet: #a78bfa;
     --lime: #84cc16;
+    --orange: #fb923c;
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     --radius: 14px;
   }
@@ -36,74 +37,105 @@
     --rose: #e11d48;
     --violet: #7c3aed;
     --lime: #4d7c0f;
+    --orange: #ea580c;
     --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.45;
-    min-height: 100vh; padding: 18px clamp(12px, 3vw, 34px) 40px;
+    background: var(--bg); color: var(--text); line-height: 1.48;
+    min-height: 100vh; padding: 16px clamp(12px, 3vw, 34px) 44px;
   }
   .container { max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 
+  /* Top Nav */
   header {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 13px 18px; background: var(--surface); border: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); box-shadow: var(--shadow);
   }
-  .title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .logo-dot {
     width: 11px; height: 11px; border-radius: 50%; background: var(--cyan);
     box-shadow: 0 0 14px var(--cyan); animation: pulse 2.2s infinite;
   }
-  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.55; } }
-  h1 { font-size: 1.16rem; font-weight: 700; }
-  .pill {
-    font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim);
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.32); opacity: 0.55; } }
+  h1 { font-size: 1.12rem; font-weight: 800; letter-spacing: 0.1px; }
+  .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; background: var(--surface-2); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+  .nav-tab {
+    cursor: pointer; border: none; background: transparent; color: var(--text-dim);
+    padding: 7px 14px; border-radius: 7px; font-size: 0.82rem; font-weight: 700; transition: all 0.16s ease;
   }
-  .pill.warn { color: var(--amber); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.08); }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { background: var(--cyan); color: #06121f; box-shadow: 0 2px 10px rgba(56,189,248,0.35); }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
   .btn {
     cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
     padding: 5px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; transition: all 0.16s ease;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
   }
   .btn:hover { border-color: var(--cyan); color: var(--cyan); }
   .btn.active { background: var(--cyan); color: #06121f; border-color: var(--cyan); }
 
-  /* Fidelity Badges */
+  /* Spec Strip */
+  .spec-strip {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px 16px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; font-size: 0.78rem;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim); font-weight: 600;
+  }
+  .chip strong { color: var(--text); }
+  .chip.hi { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.4); color: var(--cyan); }
+  .chip.ok { background: rgba(52,211,153,0.14); border-color: rgba(52,211,153,0.4); color: var(--emerald); }
+
+  /* Badges */
   .fid-badge {
     display: inline-flex; align-items: center; gap: 4px; font-size: 0.7rem; font-weight: 800;
     padding: 2px 7px; border-radius: 999px; white-space: nowrap;
   }
-  .fid-distill { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
-  [data-theme="light"] .fid-distill { background: rgba(100, 116, 139, 0.14); color: #475569; }
-  .fid-q4 { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.4); }
-  .fid-lowq { background: rgba(167, 139, 250, 0.16); color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.4); }
-  .fid-fp8 { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }
+  .fid-lowq   { background: rgba(167, 139, 250, 0.16); color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.4); }
+  .fid-q4     { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.4); }
+  .fid-native { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }
+  .fid-no     { background: rgba(251, 113, 133, 0.16); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.4); }
+
   .hot-badge {
     display: inline-flex; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 800;
     padding: 2px 7px; border-radius: 999px; background: rgba(249, 115, 22, 0.18);
-    color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.45); white-space: nowrap;
+    color: var(--orange); border: 1px solid rgba(249, 115, 22, 0.45); white-space: nowrap;
   }
-  .spark-picker {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    margin-bottom: 12px; padding: 9px 12px; border-radius: 10px;
-    background: rgba(132, 204, 22, 0.08); border: 1px solid rgba(132, 204, 22, 0.35);
-    font-size: 0.8rem;
+  .tag {
+    font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+    background: color-mix(in srgb, var(--rc, var(--cyan)) 18%, transparent);
+    color: var(--rc, var(--cyan));
   }
-  .spark-picker .btn.active { background: #84cc16; color: #06121f; border-color: #84cc16; }
-
   .fid-meter { display: inline-flex; gap: 2.5px; align-items: center; }
   .fid-bar { width: 10px; height: 5px; border-radius: 2px; background: rgba(148,163,184,0.22); }
-  .fid-bar.on-distill { background: #94a3b8; }
-  .fid-bar.on-lowq { background: var(--violet); }
-  .fid-bar.on-q4 { background: var(--cyan); }
-  .fid-bar.on-fp8 { background: var(--amber); }
+  .fid-bar.on-no     { background: var(--rose); }
+  .fid-bar.on-lowq   { background: var(--violet); }
+  .fid-bar.on-q4     { background: var(--cyan); }
+  .fid-bar.on-native { background: var(--amber); }
 
-  /* 4 Route Cards */
-  .routes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  @media (max-width: 1080px) { .routes-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 600px) { .routes-grid { grid-template-columns: 1fr; } }
+  /* Panels & Grids */
+  .page-view { display: none; flex-direction: column; gap: 16px; }
+  .page-view.active { display: flex; }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .panel-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .panel-title { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .panel-sub { font-size: 0.77rem; color: var(--text-dim); }
+
+  .routes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 900px) { .routes-grid { grid-template-columns: 1fr; } }
 
   .route-card {
     cursor: pointer; background: var(--surface); border: 1.5px solid var(--border);
@@ -117,32 +149,13 @@
     box-shadow: 0 0 0 1px var(--rc, var(--cyan)), var(--shadow);
   }
   .rc-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .tag {
-    font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
-    background: color-mix(in srgb, var(--rc, var(--cyan)) 18%, transparent);
-    color: var(--rc, var(--cyan));
-  }
-  .rc-count { font-size: 0.74rem; color: var(--text-dim); }
   .rc-name { font-size: 1rem; font-weight: 800; }
   .rc-price { font-size: 1.44rem; font-weight: 800; color: var(--rc, var(--cyan)); font-variant-numeric: tabular-nums; }
   .rc-sub { font-size: 0.76rem; color: var(--text-dim); }
 
-  /* Main Panel */
-  .panel {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
-  }
-  .panel-head {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    margin-bottom: 12px; flex-wrap: wrap;
-  }
-  .panel-title { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .panel-sub { font-size: 0.77rem; color: var(--text-dim); }
-
-  /* Sub-tier selector */
   .subtier-strip {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 10px; margin-bottom: 14px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px; margin-bottom: 12px;
   }
   .sub-btn {
     cursor: pointer; text-align: left; padding: 10px 12px; border-radius: 10px;
@@ -159,10 +172,27 @@
   .sub-level { font-weight: 800; color: var(--sc, var(--cyan)); }
   .sub-title { font-size: 0.86rem; font-weight: 700; }
   .sub-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .sub-cost { font-size: 0.86rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .sub-cost { font-size: 0.86rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .spark-picker {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 12px; padding: 9px 12px; border-radius: 10px;
+    background: rgba(132, 204, 22, 0.08); border: 1px solid rgba(132, 204, 22, 0.35);
+    font-size: 0.8rem;
+  }
+  .spark-picker .btn.active { background: #84cc16; color: #06121f; border-color: #84cc16; }
 
   .stage-grid { display: grid; grid-template-columns: 1.62fr 1fr; gap: 14px; }
-  @media (max-width: 980px) { .stage-grid { grid-template-columns: 1fr; } }
+  .mid-grid   { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+  .two-col    { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .four-col   { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .calc-grid  { display: grid; grid-template-columns: 335px 1fr; gap: 16px; align-items: stretch; }
+  .coding-grid{ display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; align-items: stretch; }
+  @media (max-width: 1040px) { .four-col { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 960px) {
+    .stage-grid, .mid-grid, .two-col, .calc-grid, .coding-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 580px) { .four-col { grid-template-columns: 1fr; } }
 
   .svg-box {
     background: var(--surface-2); border: 1px solid var(--border);
@@ -186,13 +216,6 @@
   .bom-track { height: 7px; background: var(--surface); border-radius: 99px; overflow: hidden; margin-top: 3px; }
   .bom-fill { height: 100%; border-radius: 99px; transition: width 0.4s cubic-bezier(.22,1,.36,1); }
 
-  /* Middle Row */
-  .mid-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
-  @media (max-width: 980px) { .mid-grid { grid-template-columns: 1fr; } }
-
-  /* Breakeven */
-  .calc-grid { display: grid; grid-template-columns: 335px 1fr; gap: 16px; align-items: stretch; }
-  @media (max-width: 920px) { .calc-grid { grid-template-columns: 1fr; } }
   .controls {
     background: var(--surface-2); border: 1px solid var(--border);
     border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
@@ -206,8 +229,7 @@
     background: var(--surface); color: var(--text); font-size: 0.8rem; font-weight: 600;
   }
   .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-  .seg .btn { padding: 6px 8px; font-size: 0.75rem; text-align: center; }
-
+  .seg .btn { padding: 6px 8px; font-size: 0.75rem; justify-content: center; }
   .verdict-box {
     margin-top: auto; padding: 11px 13px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--surface);
@@ -215,10 +237,21 @@
   .verdict-title { font-size: 0.72rem; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; }
   .verdict-main { font-size: 1.15rem; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
   .verdict-sub { font-size: 0.75rem; color: var(--text-dim); margin-top: 4px; }
-  .parity-warn {
-    margin-top: 6px; padding: 5px 8px; border-radius: 6px; font-size: 0.72rem;
-    background: rgba(251, 191, 36, 0.12); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.3);
+
+  /* Analysis & Coding Cards */
+  .info-card {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
   }
+  .info-card h3 { font-size: 0.9rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .info-card p  { font-size: 0.8rem; color: var(--text-dim); }
+  .stat-big { font-size: 1.55rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--text-dim); font-weight: 700; font-size: 0.75rem; }
+  tr.hl-row { background: rgba(56, 189, 248, 0.1); }
+  tr.hl-row td:first-child { color: var(--cyan); font-weight: 800; }
 
   details {
     background: var(--surface); border: 1px solid var(--border);
@@ -238,158 +271,282 @@
 <body>
 <div class="container">
 
+  <!-- Global Header & 3-Page Navigation -->
   <header>
-    <div class="title-wrap">
+    <div class="brand">
       <span class="logo-dot"></span>
-      <h1>DeepSeek 本地部署 · 方案 × 满血度 × 成本看板</h1>
-      <span class="fid-badge fid-distill">○ 蒸馏非满血 (14B–70B)</span>
-      <span class="fid-badge fid-q4">⚡ 满血 671B · Q4量化</span>
-      <span class="fid-badge fid-fp8">👑 满血 671B · 原生FP8</span>
+      <h1>DeepSeek-V4.1-Flash-1214</h1>
+      <nav class="nav-tabs" aria-label="主导航">
+        <button class="nav-tab" data-page="deploy" onclick="switchPage('deploy')">① 部署方案与成本</button>
+        <button class="nav-tab" data-page="analysis" onclick="switchPage('analysis')">② 版本演进与硬件寿命</button>
+        <button class="nav-tab" data-page="coding" onclick="switchPage('coding')">③ Coding 模型三维定位</button>
+      </nav>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <span class="pill warn">⚠️ V4/V4-Pro 仅云端 API</span>
-      <a class="btn" style="text-decoration:none" href="https://github.com/shellus/deepseek-local-cost" target="_blank" rel="noopener">GitHub</a>
+    <div class="header-right">
+      <a class="btn" href="https://github.com/shellus/deepseek-local-cost" target="_blank" rel="noopener">GitHub</a>
       <button class="btn" onclick="toggleTheme()">切换亮/暗色</button>
     </div>
   </header>
 
-  <!-- 4 Major Routes -->
-  <section class="routes-grid" id="routesGrid"></section>
+  <!-- ==================== PAGE 1: DEPLOY & COST (V4.1-Flash-1214 ONLY) ==================== -->
+  <main id="page-deploy" class="page-view">
 
-  <!-- Active Route: Sub-tier selector + Dynamic SVG + BOM -->
-  <section class="panel">
-    <div class="panel-head">
-      <div class="panel-title">
-        <span id="stageBadge" class="tag"></span>
-        <span id="stageFidelity"></span>
-        <span id="stageTitle"></span>
-      </div>
-      <div class="panel-sub">先选路线，再点预算等级，观察「满血度 / 架构流 / 3年成本」联动变化</div>
+    <div class="spec-strip">
+      <span class="chip ok">MIT 开源 (2026-12-14)</span>
+      <span class="chip hi"><strong>763B</strong> 总参（552B MoE + 196B Engram 记忆）</span>
+      <span class="chip">激活：<strong>Prefill 8B / Decode 16B</strong></span>
+      <span class="chip">原生权重：<strong>~510 GB</strong>（FP8+FP4 混合，运行门槛 ~614 GB）</span>
+      <span class="chip">Q4 量化：<strong>~440–462 GB</strong></span>
+      <span class="chip ok">1M 上下文 KV Cache <strong>&lt; 1 GB</strong></span>
     </div>
 
-    <div class="subtier-strip" id="subtierStrip"></div>
-    <div class="spark-picker" id="sparkPicker" style="display:none;"></div>
+    <!-- 3 Major Hardware Routes for V4.1-Flash-1214 -->
+    <section class="routes-grid" id="routesGrid"></section>
 
-    <div class="stage-grid">
-      <div class="svg-box" id="archSvgWrap"></div>
-      <div class="breakdown-wrap">
-        <div class="kpi-row" id="kpiRow"></div>
-        <div class="svg-box" style="padding:12px 14px;">
-          <div style="font-size:0.78rem;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;">
-            <span>3 年总拥有成本（TCO）构成</span>
-            <span id="tcoTotalLabel" style="color:var(--cyan);font-variant-numeric:tabular-nums;"></span>
-          </div>
-          <div class="bom-bars" id="bomBars"></div>
+    <!-- Active Route Stage -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span id="stageBadge" class="tag"></span>
+          <span id="stageFidelity"></span>
+          <span id="stageTitle"></span>
         </div>
-        <div class="kpi" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div class="panel-sub">聚焦 V4.1-Flash-1214：552B MoE + 196B Engram 数据流与 3 年总成本</div>
+      </div>
+
+      <div class="subtier-strip" id="subtierStrip"></div>
+      <div class="spark-picker" id="sparkPicker" style="display:none;"></div>
+
+      <div class="stage-grid">
+        <div class="svg-box" id="archSvgWrap"></div>
+        <div class="breakdown-wrap">
+          <div class="kpi-row" id="kpiRow"></div>
+          <div class="svg-box" style="padding:12px 14px;">
+            <div style="font-size:0.78rem;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;">
+              <span>3 年总拥有成本（TCO）构成</span>
+              <span id="tcoTotalLabel" style="color:var(--cyan);font-variant-numeric:tabular-nums;"></span>
+            </div>
+            <div class="bom-bars" id="bomBars"></div>
+          </div>
+          <div class="kpi" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div class="kpi-label">核心边界 / 定位</div>
+              <div id="fitNote" style="font-size:0.82rem;font-weight:600;margin-top:2px;"></div>
+            </div>
+            <span id="fitVerdict" class="tag" style="white-space:nowrap;"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cost Ladder + 3D Scatter / Memory Redline -->
+    <section class="mid-grid">
+      <div class="panel">
+        <div class="panel-head">
           <div>
-            <div class="kpi-label">核心边界 / 定位</div>
-            <div id="fitNote" style="font-size:0.82rem;font-weight:600;margin-top:2px;"></div>
+            <div class="panel-title">V4.1-Flash-1214 全档位成本天梯</div>
+            <div class="panel-sub">实心=硬件采购 CAPEX · 浅色=3年 TCO · 点击跳转</div>
           </div>
-          <span id="fitVerdict" class="tag" style="white-space:nowrap;"></span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" id="filterNativeBtn" onclick="toggleNativeOnly()">只看原生/Q4满血</button>
+            <button class="btn active" id="scaleLogBtn" onclick="setBarScale('log')">对数</button>
+            <button class="btn" id="scaleLinBtn" onclick="setBarScale('linear')">线性</button>
+          </div>
         </div>
+        <div class="svg-box" id="costBarWrap"></div>
       </div>
-    </div>
-  </section>
 
-  <!-- Middle: Cost Spectrum (with Full-Blood Filter) + 3D Scatter / VRAM Ruler -->
-  <section class="mid-grid">
-    <div class="panel">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title" id="rightChartTitle">三维定位：成本 × 速度 × 精度</div>
+            <div class="panel-sub" id="rightChartSub">金=原生混合无损(~510G) · 蓝=Q4满血(~450G) · 紫=低bit/SSD卸载</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn active" id="viewScatterBtn" onclick="setRightView('scatter')">三维散点</button>
+            <button class="btn" id="viewRulerBtn" onclick="setRightView('ruler')">内存红线</button>
+          </div>
+        </div>
+        <div class="svg-box" id="rightChartWrap"></div>
+      </div>
+    </section>
+
+    <!-- Breakeven vs Official deepseek-flash API -->
+    <section class="panel">
       <div class="panel-head">
         <div>
-          <div class="panel-title">全谱系成本天梯（按满血度标注）</div>
-          <div class="panel-sub">实心=采购 CAPEX · 浅色=3年 TCO · 点击任意行跳转</div>
+          <div class="panel-title">本地部署 vs 官方 `deepseek-flash` API（同模型 5 年回本测算）</div>
+          <div class="panel-sub">官方 API 已全量切至 V4.1-Flash-1214：峰值 ¥3.78/1M · 谷时 ¥1.89/1M（3:1 输入输出比，不含缓存 50× 折扣）</div>
+        </div>
+      </div>
+      <div class="calc-grid">
+        <div class="controls">
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>日均总 Token 消耗</span>
+              <strong id="tokenLabel">100 万 / 天</strong>
+            </div>
+            <input type="range" id="tokenSlider" min="5" max="9" step="0.05" value="6" oninput="updateBreakeven()" />
+            <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--text-faint);">
+              <span>10万</span><span>100万(个人重度)</span><span>1000万(团队)</span><span>10亿(大厂)</span>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label"><span>对比本地方案</span></div>
+            <select id="calcTierSelect" onchange="calcTierKey = this.value; updateBreakeven();"></select>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label"><span>官方 deepseek-flash 计费时段</span></div>
+            <div class="seg" id="calcApiBtns"></div>
+          </div>
+
+          <div class="verdict-box">
+            <div class="verdict-title"><span>同模型回本结论</span><span id="verdictFid"></span></div>
+            <div class="verdict-main" id="verdictMain">—</div>
+            <div class="verdict-sub" id="verdictSub">—</div>
+          </div>
+        </div>
+
+        <div class="svg-box" id="breakevenSvgWrap" style="display:flex;align-items:center;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== PAGE 2: VERSION EVOLUTION & HARDWARE LIFESPAN ==================== -->
+  <main id="page-analysis" class="page-view">
+
+    <!-- 1. V4.1-Flash Evolution Timeline & Benchmark Jump -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">DeepSeek-V4.1-Flash 演进时间线（同硬件门槛，-1214 能力暴涨）</div>
+          <div class="panel-sub">架构与 ~510GB 原生权重不变，-1214 新增原生并行工具调用与桌面 Agent 优化</div>
+        </div>
+        <span class="chip ok">结论：本地部署直接拉最新 -1214，不要用旧版</span>
+      </div>
+      <div class="two-col">
+        <div class="svg-box" id="timelineSvgWrap"></div>
+        <div class="svg-box" id="benchJumpSvgWrap"></div>
+      </div>
+    </section>
+
+    <!-- 2. 3-Generation Open-Weights Memory Ceiling -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">DeepSeek 三代开源满血显存红线（为什么 V4-Pro 1.6T 已经顶爆单机顶配？）</div>
+          <div class="panel-sub">对比 V3/R1 (671B) vs V4.1-Flash-1214 (763B 混合精度) vs V4-Pro (1.6T)</div>
+        </div>
+      </div>
+      <div class="svg-box" id="genRedlineSvgWrap"></div>
+    </section>
+
+    <!-- 3. Hardware Lifespan & Anti-Pitfall Matrix -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">顶配硬件会不会在下代不够用？—— 4 个核心判断与防踩坑策略</div>
+          <div class="panel-sub">不是“未来会不够用”，而是 V4-Pro (1.6T) 已经把单机 8×H200 原生 FP8 与 DGX Station (748G) 顶爆了</div>
+        </div>
+      </div>
+      <div class="four-col">
+        <div class="info-card">
+          <h3 style="color:var(--rose);">① 1.6T 已顶爆单机顶配</h3>
+          <div class="stat-big" style="color:var(--rose);">1.6 TB+</div>
+          <p><b>V4-Pro (1.6T)</b> 原生 FP8 需 ~1.6TB，4-bit 仍需 ~850–900GB：Mac 512G 与 DGX Station 748G 装不下；单台 8×H200 (1,128G) 只能降 4-bit 或上 16 卡。</p>
+        </div>
+        <div class="info-card">
+          <h3 style="color:var(--cyan);">② V4.1-Flash 反而更轻更快</h3>
+          <div class="stat-big" style="color:var(--cyan);">~510 GB</div>
+          <p>原生 FP8+FP4 混合权重比上代 V3 FP8 (685G) 更小；Decode 仅激活 <b>16B</b>（上代 37B），且 196B Engram 天生适合放内存，个人机体验反超上代。</p>
+        </div>
+        <div class="info-card">
+          <h3 style="color:var(--amber);">③ Hopper vs Blackwell 代差</h3>
+          <div class="stat-big" style="color:var(--amber);">原生 FP4</div>
+          <p>V4.1-Flash 路由专家与 KV Cache 已用上 FP4。<b>H20/H200 (Hopper) 无原生 FP4 硬件算力</b>，GB300/B200 (Blackwell) 原生支持，高价买断 Hopper 折旧风险更大。</p>
+        </div>
+        <div class="info-card">
+          <h3 style="color:var(--emerald);">④ 防踩坑买法</h3>
+          <div class="stat-big" style="color:var(--emerald);">可扩展 / 先租</div>
+          <p>个人首选 <b>EPYC + DDR5</b>（以后模型涨到 1T+ 插内存条就能扩到 1.5TB，不像一体机焊死）；企业 8 卡先月租裸金属跑 3–6 个月验证日均消耗再买断。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== PAGE 3: CODING MODELS 3D POSITIONING ==================== -->
+  <main id="page-coding" class="page-view">
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">御三家 + 国产头部 Coding 模型三维定位（2026-12）</div>
+          <div class="panel-sub">X 轴：API 综合单价（3:1 输入输出，对数） · Y 轴：Terminal-Bench 4.1 编码 Agent 分数 · 颜色：闭源 vs 开源可本地部署</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn" id="filterFullBtn" onclick="toggleFullOnly()">只看满血 671B</button>
-          <button class="btn active" id="scaleLogBtn" onclick="setBarScale('log')">对数</button>
-          <button class="btn" id="scaleLinBtn" onclick="setBarScale('linear')">线性</button>
+          <button class="btn active" id="codAllBtn" onclick="setCodingFilter('all')">全部模型</button>
+          <button class="btn" id="codOpenBtn" onclick="setCodingFilter('open')">只看开源可自部署</button>
+          <button class="btn" id="codClosedBtn" onclick="setCodingFilter('closed')">只看闭源御三家</button>
         </div>
       </div>
-      <div class="svg-box" id="costBarWrap"></div>
-    </div>
 
-    <div class="panel">
+      <div class="coding-grid">
+        <div class="svg-box" id="codingScatterWrap"></div>
+        <div class="breakdown-wrap" id="codingDetailWrap"></div>
+      </div>
+    </section>
+
+    <section class="panel">
       <div class="panel-head">
         <div>
-          <div class="panel-title" id="rightChartTitle">三维定位：成本 × 速度 × 是否满血</div>
-          <div class="panel-sub" id="rightChartSub">一眼看懂为什么 4090 又快又便宜（因不在满血层）</div>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn active" id="viewScatterBtn" onclick="setRightView('scatter')">三维散点</button>
-          <button class="btn" id="viewRulerBtn" onclick="setRightView('ruler')">显存红线</button>
+          <div class="panel-title">Coding 主力模型横向对照表（点击任意行在上方散点图高亮）</div>
+          <div class="panel-sub">价格单位：美元 / 百万 Token（综合价按 输入:输出 = 3:1 计算，不含缓存命中折扣）</div>
         </div>
       </div>
-      <div class="svg-box" id="rightChartWrap"></div>
-    </div>
-  </section>
-
-  <!-- Breakeven Simulator -->
-  <section class="panel">
-    <div class="panel-head">
-      <div>
-        <div class="panel-title">任意档位 vs 官方 API · 5 年累计成本与回本测算</div>
-        <div class="panel-sub">同时标明本地与云端是否“满血对等”</div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>模型</th>
+              <th>阵营 / 开源</th>
+              <th>Terminal-Bench 4.1</th>
+              <th>API 输入 / 输出 ($/1M)</th>
+              <th>综合单价 ($/1M)</th>
+              <th>相对 Flash-1214 价差</th>
+              <th>本地部署可行性</th>
+            </tr>
+          </thead>
+          <tbody id="codingTableBody"></tbody>
+        </table>
       </div>
-    </div>
-    <div class="calc-grid">
-      <div class="controls">
-        <div class="ctrl-group">
-          <div class="ctrl-label">
-            <span>日均总 Token 消耗</span>
-            <strong id="tokenLabel">100 万 / 天</strong>
-          </div>
-          <input type="range" id="tokenSlider" min="5" max="8.7" step="0.05" value="6" oninput="updateBreakeven()" />
-          <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--text-faint);">
-            <span>10万</span><span>100万(个人重度)</span><span>1000万(团队)</span><span>5亿(大厂)</span>
-          </div>
-        </div>
+    </section>
+  </main>
 
-        <div class="ctrl-group">
-          <div class="ctrl-label"><span>对比本地方案（已标注满血度）</span></div>
-          <select id="calcTierSelect" onchange="calcTierKey = this.value; updateBreakeven();"></select>
-        </div>
-
-        <div class="ctrl-group">
-          <div class="ctrl-label"><span>对比官方 API（3:1 输入输出比，不含缓存折扣）</span></div>
-          <div class="seg" id="calcApiBtns"></div>
-        </div>
-
-        <div class="verdict-box">
-          <div class="verdict-title"><span>测算结论</span><span id="verdictFid"></span></div>
-          <div class="verdict-main" id="verdictMain">—</div>
-          <div class="verdict-sub" id="verdictSub">—</div>
-          <div class="parity-warn" id="parityWarn" style="display:none;"></div>
-        </div>
-      </div>
-
-      <div class="svg-box" id="breakevenSvgWrap" style="display:flex;align-items:center;"></div>
-    </div>
-  </section>
-
+  <!-- Collapsible Verification Sources -->
   <details>
-    <summary>展开：满血度定义、英伟达桌面核验与测算假设</summary>
+    <summary>展开：核验口径与数据来源（2026-12-24 交叉核验）</summary>
     <div class="meta-grid">
       <div class="meta-box">
-        <h4>什么是“满血 vs 蒸馏”？</h4>
+        <h4>DeepSeek-V4.1-Flash-1214</h4>
         <ul>
-          <li><b>蒸馏非满血 (14B–70B)</b>：本质是 Qwen/Llama 小模型用 R1 输出微调，逻辑深度和知识量远低于 671B，仅模仿思考格式。</li>
-          <li><b>满血 671B · Q4/FP4</b>：完整 671B MoE 权重做 4-bit 量化，保留绝大部分满血能力，体积压至 ~405GB。</li>
-          <li><b>满血 671B · 原生 FP8</b>：官方训练/发布原生精度（~685GB），零量化精度损失，企业生产标配。</li>
+          <li>Hugging Face `deepseek-ai/DeepSeek-V4.1-Flash-1214`（MIT License，2026-12-14 发布）：552B MoE + 196.6B Engram（~763B 总参），Prefill 8B / Decode 16B，原生混合权重 ~510GB，运行门槛 ~614GB，1M KV Cache &lt; 1GB。</li>
+          <li>官方 API (`api-docs.deepseek.com`)：`deepseek-flash` 峰值入 $0.30/出 $1.20，谷时半价；`deepseek-v4-pro` 峰值入 $1.32/出 $3.96。</li>
         </ul>
       </div>
       <div class="meta-box">
-        <h4>NVIDIA 桌面统一内存核验</h4>
+        <h4>Coding 基准与价格来源</h4>
         <ul>
-          <li><b>DGX Spark (GB10)</b>：128GB LPDDR5X (273GB/s)，140W，$6,950（原 $3,999）；单台仅跑 ≤70B 蒸馏，4 台 ConnectX-7 互联 (512GB, ~¥20万) 可跑满血 Q4。</li>
-          <li><b>DGX Station (GB300)</b>：748GB 一致性内存（252G HBM3e @ 7.1TB/s + 496G LPDDR5X @ 396GB/s），900GB/s NVLink-C2C，1600W，OEM 约 $85k–$160k（¥60–115万）。</li>
+          <li>Terminal-Bench 4.1 公开榜 (`tbench.ai` / `vals.ai` / `benchlm.ai` / 官方发布)：Claude Opus 5.6 (~70.3%)、Sonnet 5.6 (~69.4%)、GPT-6.3 Astra (~68.2%–71.7%)、Kimi K3.1 Pro (~64.1%–68.2%)、Gemini 4 Carbon (~64.5%)、DeepSeek-V4.1-Flash-1214 (官方 61.1% / 严谨 harness 57.0%–61.1%)。</li>
+          <li>GLM-5.3 与 Qwen4 Max 的 TB 4.1 数值在不同社区 harness 下存在区间波动，表中以中位估值标注。</li>
         </ul>
       </div>
       <div class="meta-box">
-        <h4>API 定价与折算假设</h4>
+        <h4>硬件与成本折算假设</h4>
         <ul>
-          <li>汇率 1 USD = ¥7.2；民用电 ¥0.6/度，商用/IDC 电 ¥1.0/度（PUE 1.5）。</li>
-          <li>官方 <b>deepseek-flash</b>（V4.1-Flash）峰值综合 ¥3.78/1M，谷时 ¥1.89/1M；<b>deepseek-v4-pro</b> 峰值 ¥14.26/1M，谷时 ¥7.13/1M（api-docs.deepseek.com）。</li>
+          <li>汇率 1 USD = ¥7.2；民用电 ¥0.6/度，商业/IDC 电 ¥1.0/度（PUE 1.5）。</li>
+          <li>DGX Spark 128G 现价 $6,950（原 $3,999）；DGX Station GB300 (748G = 252G HBM3e + 496G LPDDR5X) OEM 约 $85k–$160k；Mac Studio M3 Ultra 512G 首发 $9,499（已停产/二手）。</li>
         </ul>
       </div>
     </div>
@@ -397,284 +554,58 @@
 </div>
 
 <script>
-const FID = {
-  distill: { label: '非满血 · 蒸馏', short: '蒸馏', cls: 'fid-distill', color: '#94a3b8', bars: 1, icon: '○' },
-  lowq:    { label: '满血 671B · 2-3bit', short: '低bit满血', cls: 'fid-lowq', color: '#a78bfa', bars: 2, icon: '◐' },
-  q4:      { label: '满血 671B · Q4', short: '满血Q4', cls: 'fid-q4', color: '#38bdf8', bars: 3, icon: '⚡' },
-  fp8:     { label: '满血 671B · FP8', short: '满血FP8', cls: 'fid-fp8', color: '#fbbf24', bars: 4, icon: '👑' }
-};
+// ==================== PAGE ROUTING (URL ?page= + localStorage) ====================
+const VALID_PAGES = ['deploy', 'analysis', 'coding'];
+const PAGE_STORAGE_KEY = 'ds_v41_flash_page_v1';
+let currentPage = 'deploy';
 
-const SPARK_MODES = {
-  1: {
-    fidelity: 'distill', short: '1× DGX Spark (128G)',
-    title: '1× NVIDIA DGX Spark (GB10 · 128G)', model: '蒸馏 32B–70B',
-    capexRange: '¥5.0万 ($6,950)', capexMid: 5.0, opexYear: 0.03, tco3: 5.09,
-    speed: '20–35 tok/s', speedNum: 28, mem: '128G LPDDR5X', power: '140W (单台)',
-    fitNote: '单台装不下 671B，仅跑 32B–70B 蒸馏；涨价后性价比弱于 4090', fitVerdict: '非满血',
-    bom: [
-      { label: '1× DGX Spark 128G ($6,950)', val: 5.0, color: '#84cc16' },
-      { label: '3 年电费 (140W)', val: 0.09, color: '#fbbf24' }
-    ]
-  },
-  2: {
-    fidelity: 'lowq', short: '2× DGX Spark (256G)',
-    title: '2× NVIDIA DGX Spark 直连 (256G)', model: '满血 671B 1.58/2-bit',
-    capexRange: '¥10万 (直连免交换机)', capexMid: 10.0, opexYear: 0.06, tco3: 10.18,
-    speed: '12–18 tok/s', speedNum: 15, mem: '2×128G = 256G', power: '~280W',
-    fitNote: 'ConnectX-7 直连免交换机；只能跑 1.58–2bit 极限量化（精度有损）', fitVerdict: '缩水满血',
-    bom: [
-      { label: '2× DGX Spark 128G + 直连线', val: 10.0, color: '#84cc16' },
-      { label: '3 年电费', val: 0.18, color: '#fbbf24' }
-    ]
-  },
-  3: {
-    fidelity: 'lowq', short: '3× DGX Spark (384G)',
-    title: '3× NVIDIA DGX Spark 互联 (384G)', model: '满血 671B Q3',
-    capexRange: '¥15万+ (需200G交换机)', capexMid: 16.0, opexYear: 0.09, tco3: 16.27,
-    speed: '10–14 tok/s', speedNum: 12, mem: '3×128G = 384G', power: '~450W',
-    fitNote: '最尴尬档：384G 离 Q4(405G) 还差一点，且 3 节点不对齐 TP=2/4 并需交换机', fitVerdict: '不推荐',
-    bom: [
-      { label: '3× DGX Spark 128G', val: 15.0, color: '#84cc16' },
-      { label: '200GbE 交换机与线缆估算', val: 1.0, color: '#38bdf8' },
-      { label: '3 年电费', val: 0.27, color: '#fbbf24' }
-    ]
-  },
-  4: {
-    fidelity: 'q4', short: '4× DGX Spark (512G)',
-    title: '4× NVIDIA DGX Spark 集群 (512G)', model: '满血 671B Q4_K_M',
-    capexRange: '¥20万+ (需200G交换机)', capexMid: 21.0, opexYear: 0.12, tco3: 21.36,
-    speed: '10–15 tok/s', speedNum: 12.5, mem: '4×128G = 512G', power: '~600W',
-    fitNote: '4 节点对齐 TP=4，可跑正经满血 Q4；但总价远超 EPYC DIY 主流', fitVerdict: 'CUDA 极客',
-    bom: [
-      { label: '4× DGX Spark 128G', val: 20.0, color: '#84cc16' },
-      { label: '200GbE 交换机与线缆估算', val: 1.0, color: '#38bdf8' },
-      { label: '3 年电费', val: 0.36, color: '#fbbf24' }
-    ]
+function initPageFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const p = params.get('page');
+  if (p && VALID_PAGES.includes(p)) {
+    currentPage = p;
+    try { localStorage.setItem(PAGE_STORAGE_KEY, p); } catch {}
+  } else {
+    try {
+      const saved = localStorage.getItem(PAGE_STORAGE_KEY);
+      if (saved && VALID_PAGES.includes(saved)) {
+        currentPage = saved;
+        const u = new URL(window.location.href);
+        u.searchParams.set('page', saved);
+        history.replaceState({ page: saved }, '', u.toString());
+      }
+    } catch {}
   }
-};
-let sparkCount = 4;
-
-function fidBadgeHtml(f) {
-  const m = FID[f];
-  return `<span class="fid-badge ${m.cls}">${m.icon} ${m.label}</span>`;
-}
-function fidMeterHtml(f) {
-  const m = FID[f];
-  return `<span class="fid-meter" title="${m.label}">${[1,2,3,4].map(i => `<span class="fid-bar ${i<=m.bars ? 'on-'+f : ''}"></span>`).join('')}</span>`;
 }
 
-const ROUTES = [
-  {
-    id: 'gpu',
-    name: '路线 1 · 消费级显卡',
-    tag: '非满血 · 蒸馏版',
-    color: '#34d399',
-    priceSpan: '¥0.6万 – 6万+',
-    summary: '全显存极速直出 · 均无法运行满血 671B',
-    subs: [
-      {
-        key: 'gpu_entry', level: '入门级', fidelity: 'distill', short: '单卡 16G/24G 二手',
-        title: '1× 4060Ti 16G / 二手 3090', model: '蒸馏 14B–32B Q4',
-        capexRange: '¥0.6万–1.2万', capexMid: 0.9, opexYear: 0.06, tco3: 1.08,
-        speed: '25–45 tok/s', speedNum: 35, mem: '16–24GB 显存', power: '300–450W',
-        archType: 'single_gpu', archLabel: '二手 3090 (24G) / 4060Ti (16G)', archModel: 'R1-Distill-14B / 32B Q4 (非满血)',
-        fitNote: '最低成本本地玩具 / 隐私文本清洗', fitVerdict: '极低预算',
-        bom: [
-          { label: '二手 RTX 3090 / 4060Ti 16G', val: 0.55, color: '#34d399' },
-          { label: '常规桌面主机件 + 电源', val: 0.35, color: '#38bdf8' },
-          { label: '3 年民用电费', val: 0.18, color: '#fbbf24' }
-        ]
-      },
-      {
-        key: 'gpu_mid', level: '主流级', hot: '🔥 个人小模型主流', fidelity: 'distill', short: '单卡 4090 / 5090',
-        title: '1× RTX 4090 (24G) / 5090 (32G)', model: '蒸馏 32B Q4/Q6',
-        capexRange: '¥1.5万–3.5万', capexMid: 2.5, opexYear: 0.08, tco3: 2.74,
-        speed: '40–70 tok/s', speedNum: 55, mem: '24–32GB 显存', power: '350–550W',
-        archType: 'single_gpu', archLabel: 'RTX 4090 (24G) / 5090 (32G)', archModel: 'R1-Distill-32B Q4 (非满血)',
-        fitNote: '个人最均衡桌面机，速度飞快但智力非满血', fitVerdict: '个人小模型',
-        bom: [
-          { label: 'RTX 4090 / 5090 显卡', val: 1.6, color: '#34d399' },
-          { label: 'CPU + 64G DDR5 + 主板电源', val: 0.9, color: '#38bdf8' },
-          { label: '3 年民用电费', val: 0.24, color: '#fbbf24' }
-        ]
-      },
-      {
-        key: 'gpu_top', level: '顶配级', fidelity: 'distill', short: '双卡 4090 / 5090',
-        title: '2× RTX 4090 / 5090 (48–64G)', model: '蒸馏 70B Q4',
-        capexRange: '¥4.0万–6.0万+', capexMid: 5.0, opexYear: 0.14, tco3: 5.42,
-        speed: '20–30 tok/s', speedNum: 25, mem: '48–64GB 显存', power: '750–1100W',
-        archType: 'dual_gpu', archLabel: '双卡 4090 / 5090 并行', archModel: 'R1-Distill-70B Q4 (非满血)',
-        fitNote: '纯显存跑 70B，但同样预算已够 DIY 满血 671B', fitVerdict: '尴尬区间',
-        bom: [
-          { label: '2× 旗舰消费级显卡', val: 3.6, color: '#34d399' },
-          { label: '双卡主板 + 128G 内存 + 1600W 电源', val: 1.4, color: '#38bdf8' },
-          { label: '3 年电费', val: 0.42, color: '#fbbf24' }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'ktrans',
-    name: '路线 2 · CPU大内存异构',
-    tag: '⚡ 全系满血 671B Q4',
-    color: '#38bdf8',
-    priceSpan: '¥2.5万 – 15万',
-    summary: 'KTransformers 冷专家放内存 · 满血最低门槛',
-    subs: [
-      {
-        key: 'kt_budget', level: '极限捡垃圾', fidelity: 'q4', short: '二手 EPYC 7003+DDR4',
-        title: '二手 EPYC 7003 + 512G DDR4 + 单卡', model: '满血 671B Q4',
-        capexRange: '¥2.5万–3.2万', capexMid: 2.8, opexYear: 0.15, tco3: 3.25,
-        speed: '6–9 tok/s', speedNum: 7.5, mem: '512G DDR4 + 24G', power: '500–750W',
-        archType: 'ktrans', archLabel: '512G DDR4 ECC (8通道)', archModel: '满血 671B Q4 (~405GB)',
-        fitNote: '全网最低价跑真满血，但 DDR4 带宽偏慢', fitVerdict: '满血地板价',
-        bom: [
-          { label: '二手 EPYC 7003 + 主板 + 512G DDR4', val: 1.4, color: '#38bdf8' },
-          { label: '二手 RTX 3090 / 4090', val: 1.1, color: '#34d399' },
-          { label: '电源机箱硬盘 + 3年电费', val: 0.75, color: '#fbbf24' }
-        ]
-      },
-      {
-        key: 'kt_main', level: '主流性价比', hot: '🔥 个人满血主流', fidelity: 'q4', short: '单路 EPYC 9004+DDR5',
-        title: 'EPYC 9004/9005 + 768G DDR5 + 单卡', model: '满血 671B Q4',
-        capexRange: '¥3.8万–7.7万', capexMid: 5.5, opexYear: 0.16, tco3: 5.98,
-        speed: '9–16 tok/s', speedNum: 13, mem: '768G DDR5 + 24G', power: '550–800W',
-        archType: 'ktrans', archLabel: '768G DDR5 ECC (12通道)', archModel: '满血 671B Q4 (~405GB)',
-        fitNote: '个人/工作室离线满血首选，可平滑升级', fitVerdict: '满血甜点',
-        bom: [
-          { label: '768G DDR5 ECC 寄存条', val: 1.8, color: '#38bdf8' },
-          { label: '单卡 4090 / 5090', val: 1.6, color: '#34d399' },
-          { label: 'EPYC 9004 + 主板 + 电源硬盘', val: 2.1, color: '#a78bfa' },
-          { label: '3 年电费', val: 0.48, color: '#fbbf24' }
-        ]
-      },
-      {
-        key: 'kt_pro', level: '高配双路', fidelity: 'q4', short: '双路 EPYC+1TB DDR5',
-        title: '双路 EPYC + 1TB DDR5 + 双卡 GPU', model: '满血 671B Q4/Q8',
-        capexRange: '¥10万–15万', capexMid: 12.5, opexYear: 0.35, tco3: 13.55,
-        speed: '16–25 tok/s', speedNum: 20, mem: '1TB DDR5 + 48–64G', power: '1000–1400W',
-        archType: 'ktrans', archLabel: '1TB DDR5 (24通道翻倍带宽)', archModel: '满血 671B Q4/Q8 长上下文',
-        fitNote: '24 通道内存带宽翻倍，小团队 2–4 并发', fitVerdict: '小团队满血',
-        bom: [
-          { label: '1TB DDR5 ECC 内存', val: 3.2, color: '#38bdf8' },
-          { label: '双路 EPYC 9004/9005 + 双路主板', val: 5.3, color: '#a78bfa' },
-          { label: '双卡 4090/5090 + 服务器电源', val: 4.0, color: '#34d399' },
-          { label: '3 年电费', val: 1.05, color: '#fbbf24' }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'unified',
-    name: '路线 3 · 桌面统一内存',
-    tag: 'Apple + NVIDIA',
-    color: '#a78bfa',
-    priceSpan: '¥5万 – 115万',
-    summary: '512G+ 才满血 · 单台 Spark 仅跑蒸馏版',
-    subs: [
-      {
-        key: 'nv_spark', level: 'NV Spark 1–4台', fidelity: 'q4', short: 'DGX Spark (1–4台自选)',
-        title: 'NVIDIA DGX Spark (GB10 · 1–4台自由互联)', model: '128G–512G 弹性',
-        capexRange: '¥5万 – 21万', capexMid: 21.0, opexYear: 0.12, tco3: 21.36,
-        speed: '10–35 tok/s', speedNum: 12.5, mem: '128–512G', power: '140–600W',
-        archType: 'nv_spark_flex', archLabel: 'GB10 1–4台 ConnectX-7', archModel: '随台数动态切换',
-        fitNote: '支持 1–4 台自由组合，点击下方台数按钮实时切换', fitVerdict: '1–4台自选',
-        bom: []
-      },
-      {
-        key: 'mac_m3u', level: 'Apple 甜点', fidelity: 'q4', short: 'Mac Studio M3U 512G',
-        title: 'Mac Studio M3 Ultra 512G (存量)', model: '满血 671B Q4',
-        capexRange: '¥7.5万–8.0万', capexMid: 7.8, opexYear: 0.03, tco3: 7.89,
-        speed: '12–18 tok/s', speedNum: 15, mem: '512G 统一内存', power: '< 200W',
-        archType: 'mac', archLabel: 'M3 Ultra · 512GB (800GB/s)', archModel: '满血 671B Q4_K_M (~404GB)',
-        fitNote: '桌面静音满血天花板；已停产，新款 M5 Ultra 涨至 ¥16万+', fitVerdict: '静音满血',
-        bom: [
-          { label: 'Mac Studio M3 Ultra 512G (首发 $9,499)', val: 7.8, color: '#a78bfa' },
-          { label: '3 年电费 (<200W)', val: 0.09, color: '#fbbf24' }
-        ]
-      },
-      {
-        key: 'nv_station', level: 'NV 桌面旗舰', fidelity: 'q4', short: 'DGX Station GB300',
-        title: 'NVIDIA DGX Station (GB300 · 748G)', model: '满血 671B Q4/FP4',
-        capexRange: '¥60万–115万', capexMid: 85.0, opexYear: 0.65, tco3: 86.95,
-        speed: '40–90+ tok/s', speedNum: 65, mem: '252G HBM3e+496G', power: '1600W (普通插座)',
-        archType: 'nv_station', archLabel: 'GB300 · 252G HBM3e + 496G LPDDR5X', archModel: '满血 671B Q4/FP4 + 轻量微调',
-        fitNote: '最强桌面满血单机：7.1TB/s HBM3e + 900GB/s NVLink-C2C', fitVerdict: '桌面满血王',
-        bom: [
-          { label: 'DGX Station GB300 OEM 整机 ($85k–$160k)', val: 85.0, color: '#84cc16' },
-          { label: '3 年商业电费 (1600W)', val: 1.95, color: '#fbbf24' }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'ent',
-    name: '路线 4 · 企业 8 卡集群',
-    tag: '👑 满血原生 FP8',
-    color: '#fb7185',
-    priceSpan: '租 ¥18万/月 · 买 ¥110万–250万',
-    summary: '1,128GB 全 HBM 显存 · 零量化损 · 高并发',
-    subs: [
-      {
-        key: 'ent_rent', level: '租用试水', fidelity: 'fp8', short: '裸金属月租 8×H20',
-        title: '独占云/裸金属 8×H20/H200 月租', model: '满血 671B 原生 FP8',
-        capexRange: '¥0 买断 (约¥18万/月)', capexMid: 0, opexYear: 216, tco3: 648,
-        speed: '数百 tok/s 并发', speedNum: 300, mem: '1,128GB HBM3', power: '含在机房月租',
-        archType: 'ent8', archLabel: '云端独占 8×H20 / H200 (NVLink)', archModel: '原生 FP8 685GB + 高并发 KV',
-        fitNote: '上线前 1–3 个月验证真实日均 Token 消耗', fitVerdict: '先租后买',
-        bom: [{ label: '按月租 3 年累计 (仅建议短期验证，长期应买断)', val: 648, color: '#fbbf24' }]
-      },
-      {
-        key: 'ent_h20', level: '合规主流', hot: '🔥 企业私有化主流', fidelity: 'fp8', short: '买断 8×H20 (141G)',
-        title: '8× NVIDIA H20 (141G) 整机买断', model: '满血 671B 原生 FP8',
-        capexRange: '¥110万–140万', capexMid: 125, opexYear: 22, tco3: 191,
-        speed: '300–500 tok/s(总)', speedNum: 400, mem: '1,128GB HBM3', power: '6–8 kW (IDC)',
-        archType: 'ent8', archLabel: '8× H20 (141GB HBM3 · NVLink)', archModel: '原生 FP8 685GB + 400G KV',
-        fitNote: '国内政企涉密内网私有化最务实标配', fitVerdict: '企业主力',
-        bom: [
-          { label: '8×H20 整机采购 (含双路 EPYC + 1–2TB RAM)', val: 125, color: '#fb7185' },
-          { label: '3 年高功率机柜托管 + 电费 + 运维', val: 66, color: '#fbbf24' }
-        ]
-      },
-      {
-        key: 'ent_h200', level: '旗舰极致', fidelity: 'fp8', short: '买断 8×H200 (141G)',
-        title: '8× NVIDIA H200 (141G HBM3e)', model: '满血 671B 原生 FP8',
-        capexRange: '¥220万–250万', capexMid: 235, opexYear: 24, tco3: 307,
-        speed: '1000+ tok/s(总)', speedNum: 1000, mem: '1,128GB HBM3e', power: '8–10 kW (IDC)',
-        archType: 'ent8', archLabel: '8× H200 (141GB HBM3e · 4.8TB/s)', archModel: '原生 FP8 极速并发生产',
-        fitNote: '大厂级高并发与极致首字延迟（日均过亿 Token）', fitVerdict: '极致吞吐',
-        bom: [
-          { label: '8×H200 HGX 整机采购', val: 235, color: '#f43f5e' },
-          { label: '3 年高功率机柜托管 + 电费 + 运维', val: 72, color: '#fbbf24' }
-        ]
-      }
-    ]
+function switchPage(page, push = true) {
+  if (!VALID_PAGES.includes(page)) return;
+  currentPage = page;
+  try { localStorage.setItem(PAGE_STORAGE_KEY, page); } catch {}
+  if (push) {
+    const u = new URL(window.location.href);
+    u.searchParams.set('page', page);
+    history.pushState({ page }, '', u.toString());
   }
-];
-
-function resolveSub(s) {
-  if (s.key !== 'nv_spark') return s;
-  return { ...s, ...SPARK_MODES[sparkCount] };
+  renderPageVisibility();
+  renderAll();
 }
 
-function getAllSubsResolved() {
-  return ROUTES.flatMap(r => r.subs.map(s => ({ ...resolveSub(s), routeId: r.id, routeColor: r.color, routeName: r.name })));
+window.addEventListener('popstate', () => {
+  const p = new URLSearchParams(window.location.search).get('page');
+  currentPage = VALID_PAGES.includes(p) ? p : 'deploy';
+  renderPageVisibility();
+  renderAll();
+});
+
+function renderPageVisibility() {
+  VALID_PAGES.forEach(p => {
+    document.getElementById('page-' + p).classList.toggle('active', p === currentPage);
+  });
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.page === currentPage);
+  });
 }
-
-let activeRouteId = 'unified';
-let activeSubKey = 'nv_spark';
-const API_MODES = [
-  { id: 'flash_peak', name: 'Flash 峰值', pricePerM: 3.78, desc: 'V4.1-Flash · ¥3.78/1M' },
-  { id: 'flash_off',  name: 'Flash 谷时', pricePerM: 1.89, desc: 'V4.1-Flash · ¥1.89/1M' },
-  { id: 'pro_peak',   name: 'V4-Pro 峰值', pricePerM: 14.26, desc: 'V4-Pro · ¥14.26/1M' },
-  { id: 'pro_off',    name: 'V4-Pro 谷时', pricePerM: 7.13, desc: 'V4-Pro · ¥7.13/1M' }
-];
-
-let barScale = 'log';
-let fullOnly = false;
-let rightView = 'scatter';
-let calcTierKey = 'kt_main';
-let calcApiId = 'pro_peak';
 
 function toggleTheme() {
   const r = document.documentElement;
@@ -682,27 +613,197 @@ function toggleTheme() {
   renderAll();
 }
 
-function selectRoute(routeId) {
-  activeRouteId = routeId;
-  const r = ROUTES.find(x => x.id === routeId);
-  if (!r.subs.some(s => s.key === activeSubKey)) activeSubKey = r.subs[Math.min(1, r.subs.length - 1)].key;
-  renderAll();
-}
+// ==================== PAGE 1 DATA: V4.1-FLASH-1214 ONLY ====================
+const FID = {
+  no:     { label: '无法常规运行', short: '跑不动', cls: 'fid-no', color: '#fb7185', bars: 1, icon: '✕' },
+  lowq:   { label: '低bit / Engram 卸载', short: '低bit卸载', cls: 'fid-lowq', color: '#a78bfa', bars: 2, icon: '◐' },
+  q4:     { label: '满血 Q4 (~450G)', short: '满血Q4', cls: 'fid-q4', color: '#38bdf8', bars: 3, icon: '⚡' },
+  native: { label: '原生无损 FP8+FP4 (~510G)', short: '原生无损', cls: 'fid-native', color: '#fbbf24', bars: 4, icon: '👑' }
+};
 
-function selectSub(routeId, subKey) {
-  activeRouteId = routeId;
-  activeSubKey = subKey;
-  if (subKey !== 'ent_rent') calcTierKey = subKey;
-  renderAll();
+function fidBadgeHtml(f) { const m = FID[f]; return `<span class="fid-badge ${m.cls}">${m.icon} ${m.label}</span>`; }
+function fidMeterHtml(f) { const m = FID[f]; return `<span class="fid-meter" title="${m.label}">${[1,2,3,4].map(i => `<span class="fid-bar ${i<=m.bars ? 'on-'+f : ''}"></span>`).join('')}</span>`; }
+
+const SPARK_MODES = {
+  1: {
+    fidelity: 'no', short: '1× DGX Spark (128G)',
+    title: '1× NVIDIA DGX Spark (128G)', model: '容量不足 (需 ~233G+)',
+    capexRange: '¥5.0万 ($6,950)', capexMid: 5.0, opexYear: 0.03, tco3: 5.09,
+    speed: '< 2 tok/s (SSD卡顿)', speedNum: 2, mem: '128G LPDDR5X', power: '140W',
+    fitNote: '128G 装不下 V4.1-Flash-1214，强行 SSD 卸载无实用价值', fitVerdict: '不适用',
+    bom: [{ label: '1× DGX Spark 128G ($6,950)', val: 5.0, color: '#fb7185' }, { label: '3 年电费', val: 0.09, color: '#fbbf24' }]
+  },
+  2: {
+    fidelity: 'lowq', short: '2× DGX Spark (256G)',
+    title: '2× NVIDIA DGX Spark 直连 (256G)', model: 'UD-IQ1/2bit + Engram 卸载',
+    capexRange: '¥10万 (直连免交换机)', capexMid: 10.0, opexYear: 0.06, tco3: 10.18,
+    speed: '10–18 tok/s (估)', speedNum: 14, mem: '256G + NVMe 卸载', power: '~280W',
+    fitNote: 'ConnectX-7 直连免交换机，借 Engram 卸载可塞进极低比特量化', fitVerdict: '缩水勉强',
+    bom: [{ label: '2× DGX Spark + 直连线', val: 10.0, color: '#84cc16' }, { label: '3 年电费', val: 0.18, color: '#fbbf24' }]
+  },
+  3: {
+    fidelity: 'lowq', short: '3× DGX Spark (384G)',
+    title: '3× NVIDIA DGX Spark 互联 (384G)', model: 'Q3 量化 (离 Q4 差 ~70G)',
+    capexRange: '¥16万 (含200G交换机)', capexMid: 16.0, opexYear: 0.09, tco3: 16.27,
+    speed: '14–20 tok/s (估)', speedNum: 17, mem: '3×128G = 384G', power: '~450W',
+    fitNote: '最尴尬档：384G 装不下 Q4(450G)，且 3 节点不对齐 TP=2/4', fitVerdict: '不推荐',
+    bom: [{ label: '3× DGX Spark 128G', val: 15.0, color: '#84cc16' }, { label: '200GbE 交换机与线缆', val: 1.0, color: '#38bdf8' }, { label: '3 年电费', val: 0.27, color: '#fbbf24' }]
+  },
+  4: {
+    fidelity: 'q4', short: '4× DGX Spark (512G)',
+    title: '4× NVIDIA DGX Spark 集群 (512G)', model: '满血 Q4 (~450GB)',
+    capexRange: '¥21万 (含200G交换机)', capexMid: 21.0, opexYear: 0.12, tco3: 21.36,
+    speed: '18–28 tok/s (估)', speedNum: 23, mem: '4×128G = 512G', power: '~600W',
+    fitNote: '4 节点对齐 TP=4，完整容纳 Q4；但总价远高于 EPYC 主流', fitVerdict: 'CUDA 极客',
+    bom: [{ label: '4× DGX Spark 128G', val: 20.0, color: '#84cc16' }, { label: '200GbE 交换机与线缆', val: 1.0, color: '#38bdf8' }, { label: '3 年电费', val: 0.36, color: '#fbbf24' }]
+  }
+};
+let sparkCount = 4;
+
+const ROUTES = [
+  {
+    id: 'ktrans',
+    name: '路线 1 · CPU大内存异构',
+    tag: '⚡ 个人满血绝对主流',
+    color: '#38bdf8',
+    priceSpan: '¥2.5万 – 15万',
+    summary: '196B Engram 天生放内存 · Decode 仅 16B 比上代快近倍',
+    subs: [
+      {
+        key: 'kt_budget', level: '极限捡垃圾', fidelity: 'q4', short: '二手 EPYC 7003+512G DDR4',
+        title: '二手 EPYC 7003 + 512G DDR4 + 单卡', model: '满血 Q4 (~450GB)',
+        capexRange: '¥2.5万–3.2万', capexMid: 2.8, opexYear: 0.15, tco3: 3.25,
+        speed: '12–18 tok/s', speedNum: 15, mem: '512G DDR4 + 24G', power: '500–750W',
+        archType: 'ktrans', archLabel: '512G DDR4 ECC (8通道)', archModel: 'Q4 (~450G · 含196B Engram)',
+        fitNote: '全网地板价跑 V4.1-Flash-1214，Decode 仅 16B 已达实用流速', fitVerdict: '地板价满血',
+        bom: [{ label: '二手 EPYC 7003 + 主板 + 512G DDR4', val: 1.4, color: '#38bdf8' }, { label: '二手 RTX 3090 / 4090', val: 1.1, color: '#34d399' }, { label: '机箱电源硬盘 + 3年电费', val: 0.75, color: '#fbbf24' }]
+      },
+      {
+        key: 'kt_main', level: '主流性价比', hot: '🔥 个人满血主流', fidelity: 'native', short: '单路 EPYC 9004+768G DDR5',
+        title: 'EPYC 9004/9005 + 768G DDR5 + 单卡', model: '原生混合 ~510GB / Q4',
+        capexRange: '¥3.8万–7.7万', capexMid: 5.5, opexYear: 0.16, tco3: 5.98,
+        speed: '20–32 tok/s', speedNum: 26, mem: '768G DDR5 + 24G', power: '550–800W',
+        archType: 'ktrans', archLabel: '768G DDR5 ECC (12通道)', archModel: '原生混合 ~510GB（无损装下！）',
+        fitNote: '768G 直接装下 ~510GB 原生混合权重，且以后可插内存条升级', fitVerdict: '最推荐',
+        bom: [{ label: '768G DDR5 ECC 内存', val: 1.8, color: '#38bdf8' }, { label: '单卡 4090 / 5090', val: 1.6, color: '#34d399' }, { label: 'EPYC 9004 + 主板 + 电源硬盘', val: 2.1, color: '#a78bfa' }, { label: '3 年电费', val: 0.48, color: '#fbbf24' }]
+      },
+      {
+        key: 'kt_pro', level: '高配双路', fidelity: 'native', short: '双路 EPYC+1TB DDR5+双卡',
+        title: '双路 EPYC + 1TB DDR5 + 双卡 GPU', model: '原生混合 ~510GB 多并发',
+        capexRange: '¥10万–15万', capexMid: 12.5, opexYear: 0.35, tco3: 13.55,
+        speed: '30–45 tok/s', speedNum: 38, mem: '1TB DDR5 + 48–64G', power: '1000–1400W',
+        archType: 'ktrans', archLabel: '1TB DDR5 (24通道翻倍带宽)', archModel: '原生混合 ~510GB + 多并发',
+        fitNote: '24 通道内存带宽翻倍，小团队 2–5 人稳定内网并发', fitVerdict: '小团队高配',
+        bom: [{ label: '1TB DDR5 ECC 内存', val: 3.2, color: '#38bdf8' }, { label: '双路 EPYC + 双路主板', val: 5.3, color: '#a78bfa' }, { label: '双卡 4090/5090 + 电源', val: 4.0, color: '#34d399' }, { label: '3 年电费', val: 1.05, color: '#fbbf24' }]
+      }
+    ]
+  },
+  {
+    id: 'unified',
+    name: '路线 2 · 桌面统一内存',
+    tag: 'Apple + NVIDIA',
+    color: '#a78bfa',
+    priceSpan: '¥7.5万 – 115万',
+    summary: 'DGX Station GB300 (748G) 可原生无损直出 · 免机房',
+    subs: [
+      {
+        key: 'mac_m3u', level: 'Apple 静音', fidelity: 'q4', short: 'Mac Studio M3U 512G',
+        title: 'Mac Studio M3 Ultra 512G (存量)', model: '满血 Q4 (~450GB)',
+        capexRange: '¥7.5万–8.0万', capexMid: 7.8, opexYear: 0.03, tco3: 7.89,
+        speed: '22–35 tok/s', speedNum: 28, mem: '512G 统一内存', power: '< 200W',
+        archType: 'mac', archLabel: 'M3 Ultra · 512GB (800GB/s)', archModel: 'Q4 (~450G · 16B激活很快)',
+        fitNote: '桌面静音极简；已停产二手难找，M5 Ultra 512G 涨至 ¥16万+', fitVerdict: '静音满血',
+        bom: [{ label: 'Mac Studio M3 Ultra 512G (首发 $9,499)', val: 7.8, color: '#a78bfa' }, { label: '3 年电费 (<200W)', val: 0.09, color: '#fbbf24' }]
+      },
+      {
+        key: 'nv_spark', level: 'NV Spark 1–4台', fidelity: 'q4', short: 'DGX Spark (1–4台自选)',
+        title: 'NVIDIA DGX Spark (1–4台自由互联)', model: '128G–512G 弹性',
+        capexRange: '¥5万 – 21万', capexMid: 21.0, opexYear: 0.12, tco3: 21.36,
+        speed: '18–28 tok/s', speedNum: 23, mem: '128–512G', power: '140–600W',
+        archType: 'nv_spark_flex', fitNote: '点击下方 1–4 台按钮切换', fitVerdict: '1–4台自选', bom: []
+      },
+      {
+        key: 'nv_station', level: 'NV 桌面旗舰', hot: '🔥 桌面原生天花板', fidelity: 'native', short: 'DGX Station GB300 (748G)',
+        title: 'NVIDIA DGX Station (GB300 · 748G)', model: '原生 FP8+FP4 无损 (~510GB)',
+        capexRange: '¥60万–115万', capexMid: 85.0, opexYear: 0.65, tco3: 86.95,
+        speed: '80–150+ tok/s', speedNum: 115, mem: '252G HBM3e+496G', power: '1600W (普通插座)',
+        archType: 'nv_station', archLabel: 'GB300 · 748GB 一致性内存', archModel: '原生 ~510GB 无损直出 (Blackwell FP4)',
+        fitNote: '748G > 614G 运行红线 + 原生 FP4 算力，与 Flash-1214 天作之合', fitVerdict: '桌面最强',
+        bom: [{ label: 'DGX Station GB300 OEM ($85k–$160k)', val: 85.0, color: '#84cc16' }, { label: '3 年电费 (1600W)', val: 1.95, color: '#fbbf24' }]
+      }
+    ]
+  },
+  {
+    id: 'ent',
+    name: '路线 3 · 企业多卡集群',
+    tag: '👑 原生无损高并发',
+    color: '#fb7185',
+    priceSpan: '租 ¥18万/月 · 买 ¥110万–250万',
+    summary: '1,128GB 全 HBM 显存 · 510GB 权重外剩 600G+ 搞高并发',
+    subs: [
+      {
+        key: 'ent_rent', level: '租用试水', fidelity: 'native', short: '裸金属月租 8×H20',
+        title: '独占裸金属 8×H20 / 4×Blackwell 月租', model: '原生 FP8+FP4 无损',
+        capexRange: '¥0 买断 (~¥18万/月)', capexMid: 0, opexYear: 216, tco3: 648,
+        speed: '800+ tok/s (总)', speedNum: 800, mem: '1,128GB HBM3', power: '含在机房月租',
+        archType: 'ent8', archLabel: '云端独占 8×H20 (1,128GB)', archModel: '原生 ~510GB + 600G+ 并发空间',
+        fitNote: '买断前先租 1–3 个月验证真实日均 Token 量', fitVerdict: '先租后买',
+        bom: [{ label: '按月租 3 年累计 (仅建议短期验证)', val: 648, color: '#fbbf24' }]
+      },
+      {
+        key: 'ent_h20', level: '合规主流', hot: '🔥 企业私有化主流', fidelity: 'native', short: '买断 8×H20 (141G)',
+        title: '8× NVIDIA H20 (141G) 整机买断', model: '原生 FP8+FP4 无损',
+        capexRange: '¥110万–140万', capexMid: 125, opexYear: 22, tco3: 191,
+        speed: '600–1000 tok/s(总)', speedNum: 800, mem: '1,128GB HBM3', power: '6–8 kW (IDC)',
+        archType: 'ent8', archLabel: '8× H20 (141GB HBM3 · NVLink)', archModel: '原生 ~510GB + 1M KV<1GB',
+        fitNote: '国内政企内网私有化主力；注意 Hopper 无原生 FP4 需软解', fitVerdict: '企业主力',
+        bom: [{ label: '8×H20 整机采购', val: 125, color: '#fb7185' }, { label: '3 年高功率机柜 + 电费 + 运维', val: 66, color: '#fbbf24' }]
+      },
+      {
+        key: 'ent_h200', level: '旗舰极致', fidelity: 'native', short: '买断 8×H200 (141G)',
+        title: '8× NVIDIA H200 (141G HBM3e)', model: '原生 FP8+FP4 无损',
+        capexRange: '¥220万–250万', capexMid: 235, opexYear: 24, tco3: 307,
+        speed: '2000+ tok/s(总)', speedNum: 2000, mem: '1,128GB HBM3e', power: '8–10 kW (IDC)',
+        archType: 'ent8', archLabel: '8× H200 (141GB HBM3e · 4.8TB/s)', archModel: '原生 ~510GB 极速高并发',
+        fitNote: '超大并发生产；若能拿到 4×B200/Blackwell 性价比更佳', fitVerdict: '大厂高并发',
+        bom: [{ label: '8×H200 HGX 整机采购', val: 235, color: '#f43f5e' }, { label: '3 年高功率机柜 + 电费 + 运维', val: 72, color: '#fbbf24' }]
+      }
+    ]
+  }
+];
+
+const API_MODES = [
+  { id: 'flash_peak', name: 'Flash 峰值 (¥3.78/1M)', pricePerM: 3.78, desc: '入 $0.30 / 出 $1.20' },
+  { id: 'flash_off',  name: 'Flash 谷时 (¥1.89/1M)', pricePerM: 1.89, desc: '非峰值/周末半价' }
+];
+
+function resolveSub(s) { return s.key === 'nv_spark' ? { ...s, ...SPARK_MODES[sparkCount] } : s; }
+function getAllSubsResolved() { return ROUTES.flatMap(r => r.subs.map(s => ({ ...resolveSub(s), routeId: r.id, routeColor: r.color, routeName: r.name }))); }
+
+let activeRouteId = 'ktrans';
+let activeSubKey = 'kt_main';
+let barScale = 'log';
+let nativeOrQ4Only = false;
+let rightView = 'scatter';
+let calcTierKey = 'kt_main';
+let calcApiId = 'flash_peak';
+
+function selectRoute(id) {
+  activeRouteId = id;
+  const r = ROUTES.find(x => x.id === id);
+  if (!r.subs.some(s => s.key === activeSubKey)) activeSubKey = r.subs[Math.min(1, r.subs.length - 1)].key;
+  renderPage1();
+}
+function selectSub(rid, skey) {
+  activeRouteId = rid; activeSubKey = skey;
+  if (skey !== 'ent_rent') calcTierKey = skey;
+  renderPage1();
 }
 
 function renderRoutes() {
   document.getElementById('routesGrid').innerHTML = ROUTES.map(r => `
     <div class="route-card ${r.id === activeRouteId ? 'active' : ''}" style="--rc:${r.color}" onclick="selectRoute('${r.id}')">
-      <div class="rc-top">
-        <span class="tag">${r.tag}</span>
-        <span class="rc-count">${r.subs.length} 个等级 ▾</span>
-      </div>
+      <div class="rc-top"><span class="tag">${r.tag}</span><span style="font-size:0.74rem;color:var(--text-dim);">${r.subs.length} 档 ▾</span></div>
       <div class="rc-name">${r.name}</div>
       <div class="rc-price">${r.priceSpan}</div>
       <div class="rc-sub">${r.summary}</div>
@@ -725,80 +826,61 @@ function renderSubStrip() {
   if (activeSubKey === 'nv_spark') {
     sp.style.display = 'flex';
     sp.innerHTML = `<b style="color:#84cc16;">⚡ DGX Spark 互联台数自由选：</b>` +
-      [1, 2, 3, 4].map(n => `<button class="btn ${sparkCount===n?'active':''}" onclick="sparkCount=${n};renderAll();">${n} 台 (${n*128}G · ${FID[SPARK_MODES[n].fidelity].short})</button>`).join('') +
+      [1, 2, 3, 4].map(n => `<button class="btn ${sparkCount===n?'active':''}" onclick="sparkCount=${n};renderPage1();">${n} 台 (${n*128}G · ${FID[SPARK_MODES[n].fidelity].short})</button>`).join('') +
       `<span style="color:var(--text-dim);font-size:0.75rem;margin-left:auto;">${sparkCount<=2?'2台内 ConnectX-7 直连':'3–4台需配 200GbE 交换机'}</span>`;
-  } else {
-    sp.style.display = 'none';
-  }
+  } else sp.style.display = 'none';
 }
 
 function getArchSvg(s) {
   const txt = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
   const dim = getComputedStyle(document.documentElement).getPropertyValue('--text-dim').trim();
   const bg  = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
-
-  if (s.archType === 'single_gpu' || s.archType === 'dual_gpu') {
-    const isDual = s.archType === 'dual_gpu';
-    return `<svg viewBox="0 0 680 270">
-      <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#34d399"/></marker></defs>
-      <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">${isDual ? '双卡显存并行（仅跑 70B 蒸馏 · 非满血）' : '单卡全显存直出（仅跑 14B–32B 蒸馏 · 非满血）'}</text>
-      <rect x="20" y="52" width="140" height="170" rx="12" fill="${bg}" stroke="#38bdf8" stroke-width="1.5"/>
-      <text x="90" y="88" text-anchor="middle" fill="${txt}" font-size="13" font-weight="700">主机 CPU+RAM</text>
-      <text x="90" y="114" text-anchor="middle" fill="${dim}" font-size="11">${isDual ? '128GB DDR5' : '64GB DDR5'}</text>
-      <text x="90" y="168" text-anchor="middle" fill="#38bdf8" font-size="11">仅做调度</text>
-      <path d="M160 138 L242 138" stroke="#34d399" stroke-width="3" class="flow-fast" marker-end="url(#a1)"/>
-      <rect x="250" y="44" width="268" height="188" rx="14" fill="${bg}" stroke="#34d399" stroke-width="2"/>
-      <text x="384" y="72" text-anchor="middle" fill="#34d399" font-size="13.5" font-weight="800">${s.archLabel}</text>
-      <rect x="270" y="90" width="228" height="62" rx="9" fill="rgba(148,163,184,0.14)" stroke="#94a3b8"/>
-      <text x="384" y="126" text-anchor="middle" fill="${txt}" font-size="12" font-weight="700">${s.archModel}</text>
-      <rect x="270" y="164" width="228" height="46" rx="9" fill="rgba(251,191,36,0.12)" stroke="#fbbf24"/>
-      <text x="384" y="192" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="600">KV Cache 全驻显存 · ${s.mem}</text>
-      <path d="M518 138 L572 138" stroke="#34d399" stroke-width="3.5" class="flow-fast" marker-end="url(#a1)"/>
-      <rect x="580" y="86" width="84" height="104" rx="12" fill="rgba(52,211,153,0.14)" stroke="#34d399"/>
-      <text x="622" y="126" text-anchor="middle" fill="#34d399" font-size="13.5" font-weight="800">${s.speed.split(' ')[0]}</text>
-      <text x="622" y="146" text-anchor="middle" fill="${txt}" font-size="11">tok/s</text>
-      <text x="622" y="172" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">○ 非满血</text>
-    </svg>`;
-  }
+  const fm  = FID[s.fidelity];
 
   if (s.archType === 'ktrans') {
     return `<svg viewBox="0 0 680 270">
       <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#38bdf8"/></marker></defs>
-      <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">⚡ 真·满血 671B Q4（KTransformers：冷专家留内存，热点放 GPU）</text>
-      <rect x="20" y="46" width="212" height="192" rx="12" fill="${bg}" stroke="#38bdf8" stroke-width="2"/>
-      <text x="126" y="72" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="800">${s.archLabel}</text>
-      <rect x="36" y="88" width="180" height="74" rx="9" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/>
-      <text x="126" y="116" text-anchor="middle" fill="${txt}" font-size="12" font-weight="700">${s.archModel}</text>
-      <text x="126" y="140" text-anchor="middle" fill="${dim}" font-size="10.5">每 Token 仅激活 37B 专家</text>
-      <rect x="36" y="176" width="180" height="44" rx="8" fill="rgba(167,139,250,0.12)" stroke="#a78bfa"/>
-      <text x="126" y="203" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="600">EPYC CPU AVX-512 协同计算</text>
-      <path d="M232 140 L314 140" stroke="#38bdf8" stroke-width="3.5" class="flow-mid" marker-end="url(#a2)"/>
-      <text x="273" y="126" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">37B 激活流</text>
-      <rect x="322" y="46" width="204" height="192" rx="12" fill="${bg}" stroke="#34d399" stroke-width="2"/>
-      <text x="424" y="72" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">GPU 热点卸载层</text>
-      <rect x="338" y="92" width="172" height="58" rx="9" fill="rgba(52,211,153,0.14)" stroke="#34d399"/>
-      <text x="424" y="125" text-anchor="middle" fill="${txt}" font-size="11.5" font-weight="700">MLA Attention + 共享专家</text>
-      <rect x="338" y="164" width="172" height="56" rx="9" fill="rgba(251,191,36,0.12)" stroke="#fbbf24"/>
-      <text x="424" y="196" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="700">KV Cache · Prefill 加速</text>
-      <path d="M526 140 L574 140" stroke="#38bdf8" stroke-width="3" class="flow-mid" marker-end="url(#a2)"/>
-      <rect x="582" y="84" width="84" height="110" rx="12" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/>
-      <text x="624" y="124" text-anchor="middle" fill="#38bdf8" font-size="13.5" font-weight="800">${s.speed.split(' ')[0]}</text>
-      <text x="624" y="144" text-anchor="middle" fill="${txt}" font-size="11">tok/s</text>
-      <text x="624" y="172" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800">⚡ 满血 Q4</text>
+      <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">V4.1-Flash-1214 异构架构：196B Engram + 冷专家留 DDR5，仅 16B 激活流经 GPU</text>
+      <rect x="20" y="46" width="218" height="194" rx="12" fill="${bg}" stroke="#38bdf8" stroke-width="2"/>
+      <text x="129" y="72" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="800">${s.archLabel}</text>
+      <rect x="36" y="86" width="186" height="58" rx="9" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/>
+      <text x="129" y="111" text-anchor="middle" fill="${txt}" font-size="11.5" font-weight="700">552B MoE 专家 (FP4/Q4)</text>
+      <text x="129" y="131" text-anchor="middle" fill="#38bdf8" font-size="10.5">Decode 仅激活 16B ⚡</text>
+      <rect x="36" y="156" width="186" height="68" rx="9" fill="rgba(167,139,250,0.14)" stroke="#a78bfa"/>
+      <text x="129" y="182" text-anchor="middle" fill="#a78bfa" font-size="11.5" font-weight="700">196B Engram 条件记忆</text>
+      <text x="129" y="203" text-anchor="middle" fill="${dim}" font-size="10.5">~183GB · 稀疏查表天生放内存</text>
+
+      <path d="M238 142 L316 142" stroke="#38bdf8" stroke-width="3.5" class="flow-fast" marker-end="url(#a2)"/>
+      <text x="277" y="128" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">仅 16B 激活</text>
+
+      <rect x="324" y="46" width="202" height="194" rx="12" fill="${bg}" stroke="#34d399" stroke-width="2"/>
+      <text x="425" y="72" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">GPU 核心层 (24–64G)</text>
+      <rect x="340" y="90" width="170" height="60" rx="9" fill="rgba(52,211,153,0.14)" stroke="#34d399"/>
+      <text x="425" y="116" text-anchor="middle" fill="${txt}" font-size="11.5" font-weight="700">CED + CSA2 稀疏注意力</text>
+      <text x="425" y="136" text-anchor="middle" fill="#34d399" font-size="10.5">Prefill 仅 8B 极快首字</text>
+      <rect x="340" y="164" width="170" height="58" rx="9" fill="rgba(251,191,36,0.12)" stroke="#fbbf24"/>
+      <text x="425" y="190" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="700">FP4 KV Cache (&lt;1GB)</text>
+      <text x="425" y="210" text-anchor="middle" fill="${dim}" font-size="10">1M 上下文几乎零显存压力</text>
+
+      <path d="M526 142 L574 142" stroke="#38bdf8" stroke-width="3" class="flow-fast" marker-end="url(#a2)"/>
+      <rect x="582" y="84" width="84" height="114" rx="12" fill="rgba(56,189,248,0.14)" stroke="${fm.color}"/>
+      <text x="624" y="124" text-anchor="middle" fill="${fm.color}" font-size="13.5" font-weight="800">${s.speed.split(' ')[0]}</text>
+      <text x="624" y="146" text-anchor="middle" fill="${txt}" font-size="11">tok/s</text>
+      <text x="624" y="176" text-anchor="middle" fill="${fm.color}" font-size="9.5" font-weight="800">${fm.icon} ${fm.short}</text>
     </svg>`;
   }
 
   if (s.archType === 'nv_station') {
     return `<svg viewBox="0 0 680 270">
       <defs><marker id="aL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#84cc16"/></marker></defs>
-      <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">⚡ 桌面最强满血 671B：NVIDIA DGX Station GB300 (748GB 一致性内存)</text>
+      <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">👑 桌面原生无损满血：DGX Station GB300 (748G &gt; 614G 运行红线 · 原生 FP4 算力)</text>
       <rect x="20" y="42" width="500" height="202" rx="16" fill="${bg}" stroke="#84cc16" stroke-width="2"/>
-      <text x="270" y="66" text-anchor="middle" fill="#84cc16" font-size="13.5" font-weight="800">GB300 Grace Blackwell Ultra Desktop Superchip (1600W)</text>
-      <rect x="38" y="82" width="188" height="142" rx="12" fill="rgba(56,189,248,0.12)" stroke="#38bdf8"/>
-      <text x="132" y="108" text-anchor="middle" fill="${txt}" font-size="12.5" font-weight="700">72核 Grace CPU</text>
-      <text x="132" y="132" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">496GB LPDDR5X</text>
-      <text x="132" y="154" text-anchor="middle" fill="${dim}" font-size="10.5">带宽 396 GB/s</text>
-      <text x="132" y="186" text-anchor="middle" fill="${dim}" font-size="10.5">冷专家统一寻址</text>
+      <text x="270" y="66" text-anchor="middle" fill="#84cc16" font-size="13.5" font-weight="800">GB300 Grace Blackwell Ultra · 748GB 一致性内存 (1600W)</text>
+      <rect x="38" y="82" width="188" height="142" rx="12" fill="rgba(167,139,250,0.12)" stroke="#a78bfa"/>
+      <text x="132" y="108" text-anchor="middle" fill="${txt}" font-size="12.5" font-weight="700">496GB LPDDR5X</text>
+      <text x="132" y="132" text-anchor="middle" fill="#a78bfa" font-size="11.5" font-weight="700">196B Engram + 冷专家</text>
+      <text x="132" y="156" text-anchor="middle" fill="${dim}" font-size="10.5">带宽 396 GB/s</text>
+      <text x="132" y="188" text-anchor="middle" fill="#34d399" font-size="10.5">原生 ~510GB 完整装入</text>
       <path d="M226 142 L308 142" stroke="#fbbf24" stroke-width="4.5" class="flow-fast"/>
       <path d="M308 164 L226 164" stroke="#84cc16" stroke-width="4.5" class="flow-fast"/>
       <text x="267" y="130" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="800">NVLink-C2C</text>
@@ -806,78 +888,67 @@ function getArchSvg(s) {
       <rect x="314" y="82" width="188" height="142" rx="12" fill="rgba(132,204,22,0.15)" stroke="#84cc16"/>
       <text x="408" y="108" text-anchor="middle" fill="${txt}" font-size="12.5" font-weight="700">Blackwell Ultra GPU</text>
       <text x="408" y="132" text-anchor="middle" fill="#84cc16" font-size="13" font-weight="800">252GB HBM3e</text>
-      <text x="408" y="154" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">带宽 7.1 TB/s ⚡</text>
-      <text x="408" y="186" text-anchor="middle" fill="${dim}" font-size="10.5">热点专家 + 超大 KV</text>
+      <text x="408" y="154" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">7.1 TB/s · 原生 FP4 ⚡</text>
+      <text x="408" y="186" text-anchor="middle" fill="${dim}" font-size="10.5">FP4 专家层硬件直算</text>
       <path d="M520 150 L574 150" stroke="#84cc16" stroke-width="4" class="flow-fast" marker-end="url(#aL)"/>
-      <rect x="582" y="86" width="84" height="122" rx="12" fill="rgba(132,204,22,0.14)" stroke="#84cc16"/>
-      <text x="624" y="124" text-anchor="middle" fill="#84cc16" font-size="13.5" font-weight="800">40–90+</text>
-      <text x="624" y="144" text-anchor="middle" fill="${txt}" font-size="11">tok/s</text>
-      <text x="624" y="172" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800">⚡ 满血 Q4</text>
-      <text x="624" y="192" text-anchor="middle" fill="${dim}" font-size="9.5">桌面极速</text>
+      <rect x="582" y="84" width="84" height="122" rx="12" fill="rgba(251,191,36,0.14)" stroke="#fbbf24"/>
+      <text x="624" y="122" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">80–150+</text>
+      <text x="624" y="142" text-anchor="middle" fill="${txt}" font-size="11">tok/s</text>
+      <text x="624" y="172" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">👑 原生无损</text>
     </svg>`;
   }
 
   if (s.archType === 'nv_spark_flex') {
     const n = sparkCount;
-    const fm = FID[s.fidelity];
     let nodes = '';
     if (n === 1) {
-      nodes = `<rect x="40" y="52" width="465" height="186" rx="16" fill="${bg}" stroke="#84cc16" stroke-width="2"/>
-       <text x="272" y="84" text-anchor="middle" fill="#84cc16" font-size="14" font-weight="800">1× NVIDIA DGX Spark · GB10 (140W)</text>
-       <rect x="64" y="102" width="200" height="114" rx="10" fill="rgba(132,204,22,0.14)" stroke="#84cc16"/>
-       <text x="164" y="136" text-anchor="middle" fill="${txt}" font-size="13" font-weight="700">128GB 统一内存</text>
-       <text x="164" y="160" text-anchor="middle" fill="#84cc16" font-size="11">273 GB/s LPDDR5X</text>
-       <text x="164" y="186" text-anchor="middle" fill="#fbbf24" font-size="10.5">⚠️ 装不下 671B 满血</text>
-       <path d="M264 158 L314 158" stroke="#84cc16" stroke-width="3.5" class="flow-mid" marker-end="url(#aS)"/>
-       <rect x="322" y="102" width="160" height="114" rx="10" fill="rgba(56,189,248,0.12)" stroke="#38bdf8"/>
-       <text x="402" y="136" text-anchor="middle" fill="${txt}" font-size="12.5" font-weight="700">Blackwell GPU</text>
-       <text x="402" y="160" text-anchor="middle" fill="#38bdf8" font-size="11">1 PFLOPS (FP4)</text>
-       <text x="402" y="186" text-anchor="middle" fill="${dim}" font-size="10.5">仅跑 ≤70B 蒸馏</text>`;
+      nodes = `<rect x="40" y="52" width="465" height="186" rx="16" fill="${bg}" stroke="#fb7185" stroke-width="2"/>
+        <text x="272" y="92" text-anchor="middle" fill="#fb7185" font-size="14" font-weight="800">1× DGX Spark · 128GB 内存不足</text>
+        <text x="272" y="134" text-anchor="middle" fill="${txt}" font-size="12.5">V4.1-Flash-1214 极低比特最小仍需 ~233GB</text>
+        <text x="272" y="168" text-anchor="middle" fill="${dim}" font-size="11.5">单台强行 NVMe SSD 卸载 Engram 延迟极高，建议至少 2–4 台</text>`;
     } else {
-      const boxW = n === 2 ? 215 : 215;
       const coords = n === 2 ? [[34, 96], [286, 96]] : (n === 3 ? [[30, 52], [278, 52], [154, 156]] : [[30, 52], [278, 52], [30, 156], [278, 156]]);
-      nodes = coords.map(([x, y], i) => `<rect x="${x}" y="${y}" width="${boxW}" height="82" rx="12" fill="${bg}" stroke="#84cc16" stroke-width="1.8"/>
+      nodes = coords.map(([x, y], i) => `<rect x="${x}" y="${y}" width="215" height="82" rx="12" fill="${bg}" stroke="#84cc16" stroke-width="1.8"/>
         <text x="${x+107}" y="${y+29}" text-anchor="middle" fill="#84cc16" font-size="12.5" font-weight="800">DGX Spark #${i+1} · GB10</text>
         <text x="${x+107}" y="${y+51}" text-anchor="middle" fill="${txt}" font-size="11">128GB LPDDR5X (273GB/s)</text>
-        <text x="${x+107}" y="${y+70}" text-anchor="middle" fill="${dim}" font-size="10">${s.model} 分片</text>`).join('');
-      const links = n === 2
+        <text x="${x+107}" y="${y+70}" text-anchor="middle" fill="${dim}" font-size="10">${s.model}</text>`).join('');
+      nodes += n === 2
         ? `<path d="M249 137 L286 137" stroke="#fbbf24" stroke-width="4" class="flow-fast"/><text x="267" y="124" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="700">200G直连</text>`
         : `<path d="M245 93 L278 93 M137 134 L210 156 M385 134 L315 156 ${n===4?'M245 197 L278 197':''}" stroke="#fbbf24" stroke-width="3" class="flow-fast"/>
            <rect x="208" y="122" width="110" height="22" rx="6" fill="#fbbf24"/><text x="263" y="137" text-anchor="middle" fill="#06121f" font-size="9.5" font-weight="800">200GbE 交换机</text>`;
-      nodes += links;
     }
     return `<svg viewBox="0 0 680 270">
-      <defs><marker id="aS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#84cc16"/></marker></defs>
-      <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">${fm.icon} ${n}× DGX Spark 互联（总计 ${n*128}GB · ${s.model}）</text>
+      <defs><marker id="aS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="${fm.color}"/></marker></defs>
+      <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">${fm.icon} ${n}× DGX Spark（总计 ${n*128}GB · ${s.model}）</text>
       ${nodes}
-      <path d="M512 144 L574 144" stroke="#84cc16" stroke-width="3.5" class="flow-mid" marker-end="url(#aS)"/>
-      <rect x="582" y="88" width="84" height="112" rx="12" fill="rgba(132,204,22,0.14)" stroke="#84cc16"/>
-      <text x="624" y="128" text-anchor="middle" fill="#84cc16" font-size="13" font-weight="800">${s.speed.split(' ')[0]}</text>
+      <path d="M512 144 L574 144" stroke="${fm.color}" stroke-width="3.5" class="flow-mid" marker-end="url(#aS)"/>
+      <rect x="582" y="88" width="84" height="112" rx="12" fill="${fm.color}22" stroke="${fm.color}"/>
+      <text x="624" y="128" text-anchor="middle" fill="${fm.color}" font-size="13" font-weight="800">${s.speed.split(' ')[0]}</text>
       <text x="624" y="148" text-anchor="middle" fill="${txt}" font-size="11">tok/s</text>
-      <text x="624" y="176" text-anchor="middle" fill="${fm.color}" font-size="10" font-weight="800">${fm.icon} ${fm.short}</text>
+      <text x="624" y="176" text-anchor="middle" fill="${fm.color}" font-size="9.5" font-weight="800">${fm.icon} ${fm.short}</text>
     </svg>`;
   }
 
   if (s.archType === 'mac') {
     return `<svg viewBox="0 0 680 270">
       <defs><marker id="aP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#a78bfa"/></marker></defs>
-      <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">⚡ 桌面静音满血 671B Q4：Apple Mac Studio M3 Ultra 512G</text>
+      <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">⚡ Apple Mac Studio M3 Ultra 512G：装入 Flash-1214 Q4 (~450G)，16B 激活极快</text>
       <rect x="26" y="46" width="490" height="196" rx="18" fill="${bg}" stroke="#a78bfa" stroke-width="2"/>
       <text x="271" y="72" text-anchor="middle" fill="#a78bfa" font-size="13.5" font-weight="800">Mac Studio M3 Ultra · 512GB Unified Memory</text>
       <rect x="46" y="90" width="225" height="132" rx="12" fill="rgba(167,139,250,0.14)" stroke="#a78bfa"/>
-      <text x="158" y="122" text-anchor="middle" fill="${txt}" font-size="13" font-weight="700">512GB 统一内存池</text>
-      <text x="158" y="146" text-anchor="middle" fill="#a78bfa" font-size="11.5">满血 671B Q4 (~404GB)</text>
-      <text x="158" y="172" text-anchor="middle" fill="${dim}" font-size="10.5">剩余 ~100GB 给系统+KV</text>
-      <text x="158" y="198" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">功耗 &lt; 200W</text>
-      <path d="M271 156 L336 156" stroke="#a78bfa" stroke-width="4" class="flow-mid" marker-end="url(#aP)"/>
+      <text x="158" y="120" text-anchor="middle" fill="${txt}" font-size="12.5" font-weight="700">512GB 统一内存池</text>
+      <text x="158" y="144" text-anchor="middle" fill="#a78bfa" font-size="11.5">Q4 ~450GB (MoE+Engram)</text>
+      <text x="158" y="170" text-anchor="middle" fill="${dim}" font-size="10.5">1M KV Cache &lt; 1GB 毫无压力</text>
+      <text x="158" y="198" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">整机功耗 &lt; 200W</text>
+      <path d="M271 156 L336 156" stroke="#a78bfa" stroke-width="4" class="flow-fast" marker-end="url(#aP)"/>
       <text x="303" y="142" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="700">800GB/s</text>
       <rect x="344" y="90" width="152" height="132" rx="12" fill="rgba(56,189,248,0.12)" stroke="#38bdf8"/>
       <text x="420" y="124" text-anchor="middle" fill="${txt}" font-size="13" font-weight="700">80 核 GPU</text>
-      <text x="420" y="148" text-anchor="middle" fill="#38bdf8" font-size="11">MLX / llama.cpp</text>
-      <text x="420" y="174" text-anchor="middle" fill="#fbbf24" font-size="10.5">⚠️ 长文本首字慢</text>
-      <path d="M516 156 L572 156" stroke="#a78bfa" stroke-width="3" class="flow-mid" marker-end="url(#aP)"/>
-      <rect x="580" y="90" width="84" height="112" rx="12" fill="rgba(167,139,250,0.14)" stroke="#a78bfa"/>
-      <text x="622" y="130" text-anchor="middle" fill="#a78bfa" font-size="14" font-weight="800">12–18</text>
+      <text x="420" y="148" text-anchor="middle" fill="#38bdf8" font-size="11">仅算 16B 激活</text>
+      <text x="420" y="176" text-anchor="middle" fill="#34d399" font-size="10.5">比上代 671B 快近倍</text>
+      <path d="M516 156 L572 156" stroke="#a78bfa" stroke-width="3" class="flow-fast" marker-end="url(#aP)"/>
+      <rect x="580" y="90" width="84" height="112" rx="12" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/>
+      <text x="622" y="130" text-anchor="middle" fill="#38bdf8" font-size="13.5" font-weight="800">22–35</text>
       <text x="622" y="150" text-anchor="middle" fill="${txt}" font-size="11">tok/s</text>
       <text x="622" y="178" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800">⚡ 满血Q4</text>
     </svg>`;
@@ -893,16 +964,16 @@ function getArchSvg(s) {
   }
   return `<svg viewBox="0 0 680 270">
     <defs><marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#fb7185"/></marker></defs>
-    <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">👑 原生无损满血 FP8：${s.archLabel} · 1,128GB 全显存</text>
+    <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">👑 原生无损生产：${s.archLabel} · 510GB 权重外余 600GB+ 并发显存</text>
     <rect x="24" y="40" width="490" height="206" rx="14" fill="${bg}" stroke="#fb7185" stroke-width="2"/>
     <rect x="92" y="92" width="352" height="84" rx="16" fill="none" stroke="#fbbf24" stroke-width="2.5" class="flow-fast"/>
     ${gpus}
-    <text x="269" y="232" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">⚡ NVLink 高速互联 · 685GB 原生 FP8 权重 + ~400GB 高并发 KV Cache</text>
+    <text x="269" y="232" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">⚡ NVLink 全显存 · 510GB 原生权重 + 1M KV&lt;1GB · 极高并发吞吐</text>
     <path d="M514 142 L568 142" stroke="#fb7185" stroke-width="4" class="flow-fast" marker-end="url(#aR)"/>
-    <rect x="576" y="74" width="90" height="138" rx="12" fill="rgba(251,113,133,0.14)" stroke="#fb7185"/>
-    <text x="621" y="114" text-anchor="middle" fill="#fb7185" font-size="13.5" font-weight="800">${s.key==='ent_h200'?'1000+':'300–500'}</text>
+    <rect x="576" y="74" width="90" height="138" rx="12" fill="rgba(251,191,36,0.14)" stroke="#fbbf24"/>
+    <text x="621" y="114" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">${s.key==='ent_h200'?'2000+':'600–1000'}</text>
     <text x="621" y="134" text-anchor="middle" fill="${txt}" font-size="11">tok/s 总吞吐</text>
-    <text x="621" y="164" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="800">👑 原生FP8</text>
+    <text x="621" y="164" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">👑 原生无损</text>
     <text x="621" y="186" text-anchor="middle" fill="${dim}" font-size="9.5">${s.power}</text>
   </svg>`;
 }
@@ -912,20 +983,18 @@ function renderStage() {
   const s = resolveSub(r.subs.find(x => x.key === activeSubKey) || r.subs[0]);
   const badge = document.getElementById('stageBadge');
   badge.textContent = `${r.name.split('·')[1].trim()} · ${s.level}`;
-  badge.style.color = r.color;
-  badge.style.background = r.color + '26';
+  badge.style.color = r.color; badge.style.background = r.color + '26';
   document.getElementById('stageFidelity').innerHTML = fidBadgeHtml(s.fidelity);
   document.getElementById('stageTitle').textContent = s.title;
   document.getElementById('archSvgWrap').innerHTML = getArchSvg(s);
 
   const fm = FID[s.fidelity];
   document.getElementById('kpiRow').innerHTML = `
-    <div class="kpi"><div class="kpi-label"><span>模型满血度</span>${fidMeterHtml(s.fidelity)}</div><div class="kpi-val" style="color:${fm.color}">${fm.icon} ${fm.label}</div></div>
-    <div class="kpi"><div class="kpi-label"><span>推理速度</span></div><div class="kpi-val" style="color:${r.color}">${s.speed}</div></div>
+    <div class="kpi"><div class="kpi-label"><span>运行精度</span>${fidMeterHtml(s.fidelity)}</div><div class="kpi-val" style="color:${fm.color}">${fm.icon} ${fm.short}</div></div>
+    <div class="kpi"><div class="kpi-label"><span>预估速度</span></div><div class="kpi-val" style="color:${r.color}">${s.speed}</div></div>
     <div class="kpi"><div class="kpi-label"><span>内存 / 显存</span></div><div class="kpi-val">${s.mem}</div></div>
     <div class="kpi"><div class="kpi-label"><span>功耗 / 供电</span></div><div class="kpi-val">${s.power}</div></div>
   `;
-
   document.getElementById('tcoTotalLabel').textContent = `3年总计约 ¥${s.tco3.toFixed(s.tco3>=10?0:2)} 万`;
   const total = s.bom.reduce((a, b) => a + b.val, 0);
   document.getElementById('bomBars').innerHTML = s.bom.map(b => `
@@ -934,28 +1003,23 @@ function renderStage() {
       <div class="bom-track"><div class="bom-fill" style="width:${Math.max(4,(b.val/total)*100)}%;background:${b.color};"></div></div>
     </div>
   `).join('');
-
   document.getElementById('fitNote').textContent = s.fitNote;
   const fv = document.getElementById('fitVerdict');
-  fv.textContent = s.fitVerdict;
-  fv.style.color = r.color;
-  fv.style.background = r.color + '26';
+  fv.textContent = s.fitVerdict; fv.style.color = r.color; fv.style.background = r.color + '26';
 }
 
-function toggleFullOnly() {
-  fullOnly = !fullOnly;
-  document.getElementById('filterFullBtn').classList.toggle('active', fullOnly);
+function toggleNativeOnly() {
+  nativeOrQ4Only = !nativeOrQ4Only;
+  document.getElementById('filterNativeBtn').classList.toggle('active', nativeOrQ4Only);
   renderCostBars();
   if (rightView === 'scatter') renderRightChart();
 }
-
-function setBarScale(mode) {
-  barScale = mode;
-  document.getElementById('scaleLogBtn').classList.toggle('active', mode === 'log');
-  document.getElementById('scaleLinBtn').classList.toggle('active', mode === 'linear');
+function setBarScale(m) {
+  barScale = m;
+  document.getElementById('scaleLogBtn').classList.toggle('active', m === 'log');
+  document.getElementById('scaleLinBtn').classList.toggle('active', m === 'linear');
   renderCostBars();
 }
-
 function setRightView(v) {
   rightView = v;
   document.getElementById('viewScatterBtn').classList.toggle('active', v === 'scatter');
@@ -966,36 +1030,29 @@ function setRightView(v) {
 function renderCostBars() {
   const txt = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
   const dim = getComputedStyle(document.documentElement).getPropertyValue('--text-dim').trim();
-  const buyList = getAllSubsResolved()
-    .filter(s => s.key !== 'ent_rent' && (!fullOnly || s.fidelity !== 'distill'))
+  const list = getAllSubsResolved()
+    .filter(s => s.key !== 'ent_rent' && (!nativeOrQ4Only || (s.fidelity === 'q4' || s.fidelity === 'native')))
     .sort((a, b) => a.tco3 - b.tco3);
 
   const maxVal = 315;
-  const mapX = v => barScale === 'linear'
-    ? Math.max(5, (v / maxVal) * 300)
-    : Math.max(12, (Math.log10(v + 1) / Math.log10(maxVal + 1)) * 300);
-
-  const rowH = 27;
-  const H = 28 + buyList.length * rowH;
-  const rows = buyList.map((s, i) => {
-    const y = 22 + i * rowH;
-    const isAct = s.key === activeSubKey;
-    const fm = FID[s.fidelity];
+  const mapX = v => barScale === 'linear' ? Math.max(5, (v / maxVal) * 285) : Math.max(12, (Math.log10(v + 1) / Math.log10(maxVal + 1)) * 285);
+  const rowH = 30, H = 28 + list.length * rowH;
+  const rows = list.map((s, i) => {
+    const y = 22 + i * rowH, isAct = s.key === activeSubKey, fm = FID[s.fidelity];
     const wCap = mapX(s.capexMid), wTco = mapX(s.tco3);
     return `<g style="cursor:pointer" onclick="selectSub('${s.routeId}','${s.key}')">
       <rect x="0" y="${y-2}" width="680" height="${rowH-2}" rx="4" fill="${isAct ? fm.color + '1c' : 'transparent'}"/>
-      <rect x="6" y="${y+2}" width="54" height="16" rx="8" fill="${fm.color}26" stroke="${fm.color}" stroke-width="0.8"/>
-      <text x="33" y="${y+13.5}" text-anchor="middle" fill="${fm.color}" font-size="9.5" font-weight="800">${fm.short}</text>
-      <text x="68" y="${y+14}" fill="${isAct ? fm.color : txt}" font-size="11.2" font-weight="${isAct?800:600}">${s.hot ? '🔥 ' : ''}${s.short}</text>
-      <rect x="218" y="${y+3}" width="${wTco}" height="13" rx="3.5" fill="${fm.color}" opacity="0.32"/>
-      <rect x="218" y="${y+3}" width="${wCap}" height="13" rx="3.5" fill="${fm.color}"/>
-      <text x="${225 + wTco}" y="${y+14}" fill="${isAct ? fm.color : dim}" font-size="10.8" font-weight="700">买¥${s.capexMid}万 / 3年¥${s.tco3>=10?s.tco3.toFixed(0):s.tco3.toFixed(1)}万</text>
+      <rect x="6" y="${y+3}" width="58" height="16" rx="8" fill="${fm.color}26" stroke="${fm.color}" stroke-width="0.8"/>
+      <text x="35" y="${y+14.5}" text-anchor="middle" fill="${fm.color}" font-size="9.5" font-weight="800">${fm.short}</text>
+      <text x="72" y="${y+15}" fill="${isAct ? fm.color : txt}" font-size="11.2" font-weight="${isAct?800:600}">${s.hot ? '🔥 ' : ''}${s.short}</text>
+      <rect x="236" y="${y+4}" width="${wTco}" height="13" rx="3.5" fill="${fm.color}" opacity="0.32"/>
+      <rect x="236" y="${y+4}" width="${wCap}" height="13" rx="3.5" fill="${fm.color}"/>
+      <text x="${243 + wTco}" y="${y+15}" fill="${isAct ? fm.color : dim}" font-size="10.8" font-weight="700">买¥${s.capexMid}万 / 3年¥${s.tco3>=10?s.tco3.toFixed(0):s.tco3.toFixed(1)}万</text>
     </g>`;
   }).join('');
-
   document.getElementById('costBarWrap').innerHTML = `<svg viewBox="0 0 680 ${H}">
-    <text x="6" y="13" fill="${dim}" font-size="10">满血度</text>
-    <text x="218" y="13" fill="${dim}" font-size="10">条形颜色按满血度着色：灰=蒸馏 · 蓝=满血Q4 · 金=满血FP8</text>
+    <text x="6" y="13" fill="${dim}" font-size="10">精度</text>
+    <text x="236" y="13" fill="${dim}" font-size="10">金=原生无损(~510G) · 蓝=满血Q4(~450G) · 紫=低bit卸载</text>
     ${rows}
   </svg>`;
 }
@@ -1006,81 +1063,61 @@ function renderRightChart() {
   const gridCol = getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
 
   if (rightView === 'ruler') {
-    document.getElementById('rightChartTitle').textContent = '显存 / 统一内存硬门槛标尺（GB）';
-    document.getElementById('rightChartSub').textContent = '不到 405GB 就装不下满血 671B Q4，不到 685GB 装不下原生 FP8';
+    document.getElementById('rightChartTitle').textContent = 'V4.1-Flash-1214 内存/显存红线（GB）';
+    document.getElementById('rightChartSub').textContent = '原生混合权重 ~510GB（运行门槛 ~614GB），1M KV Cache < 1GB';
     const items = [
-      { name: '蒸馏 32B (Q4)', gb: 20, hw: '非满血 · 单卡 4090/5090', color: '#94a3b8' },
-      { name: '蒸馏 70B (Q4)', gb: 42, hw: '非满血 · 双卡/单台 Spark', color: '#94a3b8' },
-      { name: 'DGX Spark 单台', gb: 128, hw: '非满血 · 不够 671B', color: '#84cc16' },
-      { name: '满血 671B (Q4)', gb: 405, hw: '⚡ 满血红线 · 512G 内存起', color: '#38bdf8' },
-      { name: '满血 671B (FP8)', gb: 685, hw: '👑 原生红线 · 必须 8 卡', color: '#fbbf24' },
-      { name: 'DGX Station GB300', gb: 748, hw: '⚡ 252G HBM3e + 496G RAM', color: '#a3e635' },
-      { name: '8×H20 / H200', gb: 1128, hw: '👑 全 HBM3 + 400G 并发 KV', color: '#fb7185' }
+      { name: '极低bit + Engram 卸载', gb: 233, hw: '2× DGX Spark (256G) 勉强', color: '#a78bfa' },
+      { name: '满血 Q4 (UD-Q4_K_XL)', gb: 450, hw: 'Mac 512G / 4×Spark / EPYC 512G', color: '#38bdf8' },
+      { name: '原生混合 FP8+FP4 权重', gb: 510, hw: '含 196B Engram (~183G)', color: '#fbbf24' },
+      { name: '原生运行最低门槛', gb: 614, hw: 'EPYC 768G / DGX Station 748G', color: '#84cc16' },
+      { name: '8×H20 / H200 全显存', gb: 1128, hw: '原生权重外剩 600G+ 搞高并发', color: '#fb7185' }
     ];
-    const H = 18 + items.length * 46;
+    const H = 18 + items.length * 52;
     const bars = items.map((it, i) => {
-      const y = 12 + i * 46, w = Math.max(12, (it.gb / 1128) * 320);
+      const y = 14 + i * 52, w = Math.max(14, (it.gb / 1128) * 315);
       return `<g>
         <text x="10" y="${y+14}" fill="${txt}" font-size="11.5" font-weight="700">${it.name}</text>
-        <text x="10" y="${y+30}" fill="${dim}" font-size="10">${it.hw}</text>
-        <rect x="172" y="${y+6}" width="320" height="16" rx="4" fill="rgba(148,163,184,0.12)"/>
-        <rect x="172" y="${y+6}" width="${w}" height="16" rx="4" fill="${it.color}"/>
-        <text x="${179 + w}" y="${y+18}" fill="${it.color}" font-size="11.5" font-weight="800">${it.gb} GB</text>
+        <text x="10" y="${y+31}" fill="${dim}" font-size="10">${it.hw}</text>
+        <rect x="180" y="${y+6}" width="315" height="16" rx="4" fill="rgba(148,163,184,0.12)"/>
+        <rect x="180" y="${y+6}" width="${w}" height="16" rx="4" fill="${it.color}"/>
+        <text x="${187 + w}" y="${y+18}" fill="${it.color}" font-size="11.5" font-weight="800">${it.gb} GB</text>
       </g>`;
     }).join('');
     document.getElementById('rightChartWrap').innerHTML = `<svg viewBox="0 0 580 ${H}">${bars}</svg>`;
     return;
   }
 
-  // 3D Scatter: X = log10(CAPEX), Y = log10(speedNum), Color/Ring = Fidelity
-  document.getElementById('rightChartTitle').textContent = '三维定位：成本 × 速度 × 是否满血';
-  document.getElementById('rightChartSub').textContent = '点击任意气泡切换方案；灰点是非满血，蓝/金点才是真满血';
-
-  const W = 560, H = 342, pL = 54, pR = 24, pT = 30, pB = 42;
+  document.getElementById('rightChartTitle').textContent = '三维定位：成本 × 速度 × 精度';
+  document.getElementById('rightChartSub').textContent = '点击气泡切换方案 · 金=原生无损 · 蓝=满血Q4 · 紫=低bit';
+  const W = 560, H = 310, pL = 52, pR = 24, pT = 28, pB = 40;
   const cW = W - pL - pR, cH = H - pT - pB;
-  const xTicks = [1, 3, 10, 30, 100, 300];
-  const yTicks = [5, 15, 50, 200, 1000];
-  const mapX = v => pL + ((Math.log10(Math.max(0.7, v)) - Math.log10(0.7)) / (Math.log10(320) - Math.log10(0.7))) * cW;
-  const mapY = v => pT + cH - ((Math.log10(Math.max(4, v)) - Math.log10(4)) / (Math.log10(1400) - Math.log10(4))) * cH;
+  const xTicks = [2, 5, 10, 30, 100, 250];
+  const yTicks = [5, 20, 80, 300, 2000];
+  const mapX = v => pL + ((Math.log10(Math.max(1.8, v)) - Math.log10(1.8)) / (Math.log10(300) - Math.log10(1.8))) * cW;
+  const mapY = v => pT + cH - ((Math.log10(Math.max(1.5, v)) - Math.log10(1.5)) / (Math.log10(2800) - Math.log10(1.5))) * cH;
 
   let grid = '';
-  xTicks.forEach(t => {
-    const x = mapX(t);
-    grid += `<line x1="${x}" y1="${pT}" x2="${x}" y2="${pT+cH}" stroke="${gridCol}" stroke-dasharray="3 4"/>
-      <text x="${x}" y="${H-16}" text-anchor="middle" fill="${dim}" font-size="10">¥${t}万</text>`;
-  });
-  yTicks.forEach(t => {
-    const y = mapY(t);
-    grid += `<line x1="${pL}" y1="${y}" x2="${W-pR}" y2="${y}" stroke="${gridCol}" stroke-dasharray="3 4"/>
-      <text x="${pL-8}" y="${y+3.5}" text-anchor="end" fill="${dim}" font-size="10">${t}</text>`;
-  });
+  xTicks.forEach(t => { const x = mapX(t); grid += `<line x1="${x}" y1="${pT}" x2="${x}" y2="${pT+cH}" stroke="${gridCol}" stroke-dasharray="3 4"/><text x="${x}" y="${H-16}" text-anchor="middle" fill="${dim}" font-size="10">¥${t}万</text>`; });
+  yTicks.forEach(t => { const y = mapY(t); grid += `<line x1="${pL}" y1="${y}" x2="${W-pR}" y2="${y}" stroke="${gridCol}" stroke-dasharray="3 4"/><text x="${pL-8}" y="${y+3.5}" text-anchor="end" fill="${dim}" font-size="10">${t}</text>`; });
 
-  const pts = getAllSubsResolved().filter(s => s.key !== 'ent_rent' && (!fullOnly || s.fidelity !== 'distill'));
+  const pts = getAllSubsResolved().filter(s => s.key !== 'ent_rent' && (!nativeOrQ4Only || s.fidelity === 'q4' || s.fidelity === 'native'));
   const dots = pts.map(s => {
-    const cx = mapX(s.capexMid), cy = mapY(s.speedNum);
-    const fm = FID[s.fidelity];
-    const isAct = s.key === activeSubKey;
-    const r = s.fidelity === 'fp8' ? 11 : (s.fidelity === 'q4' ? 9 : 7);
-    const labelOffset = s.key === 'nv_spark1' ? 16 : (s.key === 'kt_main' ? 16 : -12);
+    const cx = mapX(s.capexMid), cy = mapY(s.speedNum), fm = FID[s.fidelity], isAct = s.key === activeSubKey;
+    const r = s.fidelity === 'native' ? 10 : (s.fidelity === 'q4' ? 8.5 : 7);
     const anchor = cx > W - 110 ? 'end' : 'middle';
-    const lx = anchor === 'end' ? cx - 6 : cx;
+    const lx = anchor === 'end' ? cx - 8 : cx;
+    const ly = s.key === 'mac_m3u' ? cy + 17 : cy - 12;
     return `<g style="cursor:pointer" onclick="selectSub('${s.routeId}','${s.key}')">
-      ${isAct ? `<circle cx="${cx}" cy="${cy}" r="${r+6}" fill="none" stroke="${fm.color}" stroke-width="2" opacity="0.8"/>` : ''}
-      <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fm.color}" fill-opacity="${s.fidelity==='distill'?0.45:0.85}" stroke="${isAct?'#ffffff':fm.color}" stroke-width="${isAct?2.2:1.5}"/>
-      <text x="${lx}" y="${cy + labelOffset}" text-anchor="${anchor}" fill="${isAct?fm.color:txt}" font-size="9.5" font-weight="${isAct?800:600}">${s.short.replace('买断 ','').replace('单卡 ','')}</text>
+      ${isAct ? `<circle cx="${cx}" cy="${cy}" r="${r+6}" fill="none" stroke="${fm.color}" stroke-width="2"/>` : ''}
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fm.color}" fill-opacity="0.85" stroke="${isAct?'#fff':fm.color}" stroke-width="${isAct?2:1.5}"/>
+      <text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="${isAct?fm.color:txt}" font-size="9.5" font-weight="${isAct?800:600}">${s.short.replace('买断 ','').replace('单路 ','')}</text>
     </g>`;
   }).join('');
 
   document.getElementById('rightChartWrap').innerHTML = `<svg viewBox="0 0 ${W} ${H}">
     ${grid}
-    <text x="${pL+cW/2}" y="${H-2}" text-anchor="middle" fill="${dim}" font-size="10">硬件采购成本 CAPEX（对数刻度）→</text>
-    <text x="14" y="${pT+cH/2}" text-anchor="middle" fill="${dim}" font-size="10" transform="rotate(-90 14 ${pT+cH/2})">速度 tok/s（对数）→</text>
-    <!-- Legend -->
-    <g transform="translate(${pL+4}, 10)">
-      <circle cx="6" cy="4" r="5" fill="#94a3b8" fill-opacity="0.55"/><text x="15" y="8" fill="${dim}" font-size="10">非满血(蒸馏)</text>
-      <circle cx="100" cy="4" r="6" fill="#38bdf8"/><text x="110" y="8" fill="${dim}" font-size="10">满血 671B Q4</text>
-      <circle cx="206" cy="4" r="7" fill="#fbbf24"/><text x="217" y="8" fill="${dim}" font-size="10">满血 671B 原生FP8</text>
-    </g>
+    <text x="${pL+cW/2}" y="${H-2}" text-anchor="middle" fill="${dim}" font-size="10">硬件采购 CAPEX（对数）→</text>
+    <text x="14" y="${pT+cH/2}" text-anchor="middle" fill="${dim}" font-size="10" transform="rotate(-90 14 ${pT+cH/2})">吞吐 tok/s（对数）→</text>
     ${dots}
   </svg>`;
 }
@@ -1106,8 +1143,7 @@ function fmtTokens(n) {
 function updateBreakeven() {
   const dailyTokens = Math.pow(10, parseFloat(document.getElementById('tokenSlider').value));
   document.getElementById('tokenLabel').textContent = fmtTokens(dailyTokens);
-
-  const tier = getAllSubsResolved().find(s => s.key === calcTierKey) || getAllSubsResolved()[4];
+  const tier = getAllSubsResolved().find(s => s.key === calcTierKey) || getAllSubsResolved()[1];
   const api = API_MODES.find(a => a.id === calcApiId);
   const apiYearWan = (dailyTokens / 1e6) * 365 * api.pricePerM / 10000;
   const netSave = apiYearWan - tier.opexYear;
@@ -1116,81 +1152,269 @@ function updateBreakeven() {
   document.getElementById('verdictFid').innerHTML = fidBadgeHtml(tier.fidelity);
   const vMain = document.getElementById('verdictMain'), vSub = document.getElementById('verdictSub');
   if (!isFinite(beYears) || beYears > 10) {
-    vMain.textContent = '回本 > 10 年 · 选云端 API';
+    vMain.textContent = '回本 > 10 年 · 选官方 API';
     vMain.style.color = '#fbbf24';
-    vSub.textContent = `当前用量 API 年费约 ¥${(apiYearWan*10000).toFixed(0)} 元（${api.desc}），买硬件纯亏。`;
+    vSub.textContent = `同模型 API 年费仅 ¥${(apiYearWan*10000).toFixed(0)} 元（${api.desc}），纯算账买硬件远不如调 API。`;
   } else if (beYears > 3) {
     vMain.textContent = `约 ${beYears.toFixed(1)} 年回本 · 偏慢`;
     vMain.style.color = '#38bdf8';
-    vSub.textContent = `API 年费 ¥${apiYearWan.toFixed(2)}万；3 年折旧期内仍以 API 更灵活。`;
+    vSub.textContent = `API 年费 ¥${apiYearWan.toFixed(2)}万；3 年折旧期内仅在强内网隐私刚需下划算。`;
   } else {
     vMain.textContent = `约 ${beYears.toFixed(1)} 年回本 · 本地更省`;
     vMain.style.color = '#34d399';
-    vSub.textContent = `API 年费 ¥${apiYearWan.toFixed(1)}万，买断 ${tier.short}（¥${tier.capexMid}万）3 年内反超。`;
-  }
-
-  const pw = document.getElementById('parityWarn');
-  if (tier.fidelity === 'distill') {
-    pw.style.display = 'block';
-    pw.textContent = `⚠️ 智力不对等提醒：本地仅跑 ${tier.model}（非满血），而云端 API 是满血旗舰 V4 系列。`;
-  } else {
-    pw.style.display = 'none';
+    vSub.textContent = `API 年费 ¥${apiYearWan.toFixed(1)}万，买断 ${tier.short}（¥${tier.capexMid}万）3 年内回本。`;
   }
 
   const txt = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
   const dim = getComputedStyle(document.documentElement).getPropertyValue('--text-dim').trim();
   const gridCol = getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
-
-  const W = 680, H = 280, padL = 62, padR = 26, padT = 26, padB = 38;
-  const cW = W - padL - padR, cH = H - padT - padB;
+  const W = 680, H = 268, pL = 62, pR = 26, pT = 26, pB = 36;
+  const cW = W - pL - pR, cH = H - pT - pB;
   const local5 = tier.capexMid + tier.opexYear * 5, api5 = apiYearWan * 5;
   const maxY = Math.max(local5, api5, 1) * 1.14;
-  const xOf = y => padL + (y / 5) * cW, yOf = v => padT + cH - (v / maxY) * cH;
+  const xOf = y => pL + (y / 5) * cW, yOf = v => pT + cH - (v / maxY) * cH;
 
   let grid = '';
   for (let i = 0; i <= 4; i++) {
     const v = (maxY / 4) * i, yy = yOf(v);
-    grid += `<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="${gridCol}" stroke-dasharray="3 4"/>
-      <text x="${padL-8}" y="${yy+4}" text-anchor="end" fill="${dim}" font-size="10.5">¥${v>=10?v.toFixed(0):v.toFixed(1)}万</text>`;
+    grid += `<line x1="${pL}" y1="${yy}" x2="${W-pR}" y2="${yy}" stroke="${gridCol}" stroke-dasharray="3 4"/><text x="${pL-8}" y="${yy+4}" text-anchor="end" fill="${dim}" font-size="10.5">¥${v>=10?v.toFixed(0):v.toFixed(1)}万</text>`;
   }
   for (let yr = 0; yr <= 5; yr++) grid += `<text x="${xOf(yr)}" y="${H-12}" text-anchor="middle" fill="${dim}" font-size="11">第 ${yr} 年</text>`;
 
   let inter = '';
   if (beYears > 0 && beYears <= 5) {
     const ix = xOf(beYears), iy = yOf(apiYearWan * beYears);
-    inter = `<line x1="${ix}" y1="${iy}" x2="${ix}" y2="${padT+cH}" stroke="#34d399" stroke-dasharray="4 4" stroke-width="1.5"/>
+    inter = `<line x1="${ix}" y1="${iy}" x2="${ix}" y2="${pT+cH}" stroke="#34d399" stroke-dasharray="4 4" stroke-width="1.5"/>
       <circle cx="${ix}" cy="${iy}" r="6" fill="#34d399" stroke="#0b0f17" stroke-width="2"/>
       <rect x="${Math.min(ix-48,W-136)}" y="${Math.max(iy-32,8)}" width="110" height="23" rx="6" fill="#34d399"/>
       <text x="${Math.min(ix+7,W-81)}" y="${Math.max(iy-16,24)}" text-anchor="middle" fill="#06121f" font-size="11" font-weight="800">回本点: ${beYears.toFixed(1)}年</text>`;
   }
-
   const lineCol = FID[tier.fidelity].color;
   document.getElementById('breakevenSvgWrap').innerHTML = `<svg viewBox="0 0 ${W} ${H}">
     ${grid}
     <line x1="${xOf(0)}" y1="${yOf(tier.capexMid)}" x2="${xOf(5)}" y2="${yOf(local5)}" stroke="${lineCol}" stroke-width="3.5" stroke-linecap="round"/>
-    <circle cx="${xOf(0)}" cy="${yOf(tier.capexMid)}" r="4.5" fill="${lineCol}"/>
-    <circle cx="${xOf(5)}" cy="${yOf(local5)}" r="4.5" fill="${lineCol}"/>
     <line x1="${xOf(0)}" y1="${yOf(0)}" x2="${xOf(5)}" y2="${yOf(api5)}" stroke="#fbbf24" stroke-width="3.5" stroke-dasharray="8 5" class="flow-mid"/>
-    <circle cx="${xOf(5)}" cy="${yOf(api5)}" r="4.5" fill="#fbbf24"/>
     ${inter}
-    <g transform="translate(${padL+8}, 10)">
+    <g transform="translate(${pL+8}, 10)">
       <line x1="0" y1="6" x2="20" y2="6" stroke="${lineCol}" stroke-width="3.5"/>
-      <text x="26" y="10" fill="${txt}" font-size="11" font-weight="700">[${FID[tier.fidelity].short}] ${tier.short}（5年 ¥${local5.toFixed(1)}万）</text>
+      <text x="26" y="10" fill="${txt}" font-size="11" font-weight="700">本地 ${tier.short}（5年 ¥${local5.toFixed(1)}万）</text>
       <line x1="295" y1="6" x2="315" y2="6" stroke="#fbbf24" stroke-width="3.5" stroke-dasharray="6 4"/>
-      <text x="321" y="10" fill="${txt}" font-size="11" font-weight="700">官方 ${api.name}（5年 ¥${api5.toFixed(1)}万）</text>
+      <text x="321" y="10" fill="${txt}" font-size="11" font-weight="700">官方 deepseek-flash（5年 ¥${api5.toFixed(1)}万）</text>
     </g>
   </svg>`;
 }
 
-function renderAll() {
-  renderRoutes();
-  renderSubStrip();
-  renderStage();
-  renderCostBars();
-  renderRightChart();
-  renderCalcControls();
-  updateBreakeven();
+function renderPage1() {
+  renderRoutes(); renderSubStrip(); renderStage(); renderCostBars(); renderRightChart(); renderCalcControls(); updateBreakeven();
 }
+
+// ==================== PAGE 2: ANALYSIS & LIFESPAN ====================
+function renderPage2() {
+  const txt = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+  const dim = getComputedStyle(document.documentElement).getPropertyValue('--text-dim').trim();
+  const bg  = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
+
+  // Timeline SVG
+  const milestones = [
+    { x: 75,  date: '2026-07-31', name: 'V4-Flash', note: '初代基础版', col: '#94a3b8' },
+    { x: 220, date: '2026-09-10', name: 'V4.1-Flash', note: '552B+196B Engram', col: '#38bdf8' },
+    { x: 365, date: '2026-10-17', name: 'V4.1-Flash-1017', note: '10月修订版', col: '#a78bfa' },
+    { x: 525, date: '2026-12-14', name: 'V4.1-Flash-1214', note: '并行工具 · Agent暴涨', col: '#34d399', hi: true }
+  ];
+  document.getElementById('timelineSvgWrap').innerHTML = `<svg viewBox="0 0 620 220">
+    <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">V4.1-Flash 版本演进（全部 MIT 开源 · 显存需求一致）</text>
+    <line x1="55" y1="112" x2="565" y2="112" stroke="#38bdf8" stroke-width="3" class="flow-mid"/>
+    ${milestones.map(m => `
+      <g>
+        ${m.hi ? `<circle cx="${m.x}" cy="112" r="15" fill="none" stroke="#34d399" stroke-width="2" opacity="0.7"/>` : ''}
+        <circle cx="${m.x}" cy="112" r="${m.hi?9:6.5}" fill="${m.col}" stroke="${bg}" stroke-width="2"/>
+        <text x="${m.x}" y="82" text-anchor="middle" fill="${m.col}" font-size="11" font-weight="800">${m.date}</text>
+        <text x="${m.x}" y="144" text-anchor="middle" fill="${m.hi?'#34d399':txt}" font-size="11.5" font-weight="800">${m.name}</text>
+        <text x="${m.x}" y="164" text-anchor="middle" fill="${dim}" font-size="10">${m.note}</text>
+      </g>`).join('')}
+  </svg>`;
+
+  // Benchmark Jump SVG (-1017 vs -1214)
+  const jumps = [
+    { name: 'Terminal-Bench 4.1', old: 39.2, cur: 61.1, col: '#34d399' },
+    { name: 'TB Science 0.1',     old: 11.3, cur: 46.5, col: '#38bdf8' },
+    { name: 'SWE-sweep Agent',    old: 4.9,  cur: 13.1, col: '#a78bfa' },
+    { name: 'OSWorld V2.1 (离线)', old: 62.0, cur: 83.3, col: '#fbbf24' }
+  ];
+  document.getElementById('benchJumpSvgWrap').innerHTML = `<svg viewBox="0 0 620 220">
+    <text x="16" y="24" fill="${dim}" font-size="12" font-weight="700">-1017 → -1214 核心编码/Agent 跑分跃升（%）</text>
+    ${jumps.map((j, i) => {
+      const y = 44 + i * 42;
+      const w1 = (j.old / 100) * 350, w2 = (j.cur / 100) * 350;
+      return `<g>
+        <text x="14" y="${y+16}" fill="${txt}" font-size="11" font-weight="700">${j.name}</text>
+        <rect x="175" y="${y+2}" width="350" height="20" rx="5" fill="rgba(148,163,184,0.1)"/>
+        <rect x="175" y="${y+2}" width="${w2}" height="20" rx="5" fill="${j.col}" opacity="0.88"/>
+        <rect x="175" y="${y+2}" width="${w1}" height="20" rx="5" fill="rgba(15,23,42,0.45)"/>
+        <text x="${182+w2}" y="${y+16}" fill="${j.col}" font-size="11" font-weight="800">${j.old}% → ${j.cur}%</text>
+      </g>`;
+    }).join('')}
+  </svg>`;
+
+  // 3-Generation Redline SVG
+  const gens = [
+    { name: 'V3 / R1 / V3.2 (671B · 37B激活)', fp8: 685, q4: 405, col: '#94a3b8', note: '上代开源满血' },
+    { name: '★ V4.1-Flash-1214 (763B · 16B激活)', fp8: 510, q4: 450, col: '#34d399', note: '原生混合 FP8+FP4 更轻！' },
+    { name: 'V4-Pro (1.6T · 49B激活)', fp8: 1620, q4: 880, col: '#fb7185', note: '已顶爆单机 8×H200 FP8 与 DGX Station！' }
+  ];
+  const maxG = 1750, pL = 240, maxW = 680;
+  const xG = v => pL + (v / maxG) * maxW;
+  const hwLines = [
+    { gb: 512,  label: 'Mac 512G / 4×Spark', col: '#a78bfa' },
+    { gb: 748,  label: 'DGX Station 748G', col: '#84cc16' },
+    { gb: 1128, label: '单机 8×H20/H200 (1128G)', col: '#fbbf24' }
+  ];
+  document.getElementById('genRedlineSvgWrap').innerHTML = `<svg viewBox="0 0 1040 225">
+    ${hwLines.map(h => {
+      const x = xG(h.gb);
+      return `<line x1="${x}" y1="30" x2="${x}" y2="195" stroke="${h.col}" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <text x="${x}" y="22" text-anchor="middle" fill="${h.col}" font-size="10.5" font-weight="800">${h.label}</text>`;
+    }).join('')}
+    ${gens.map((g, i) => {
+      const y = 44 + i * 52;
+      return `<g>
+        <text x="12" y="${y+14}" fill="${g.col}" font-size="11.5" font-weight="800">${g.name}</text>
+        <text x="12" y="${y+31}" fill="${dim}" font-size="10">${g.note}</text>
+        <rect x="${pL}" y="${y+2}" width="${(g.fp8/maxG)*maxW}" height="14" rx="4" fill="${g.col}" opacity="0.35"/>
+        <rect x="${pL}" y="${y+2}" width="${(g.q4/maxG)*maxW}" height="14" rx="4" fill="${g.col}"/>
+        <text x="${xG(g.fp8)+8}" y="${y+13}" fill="${g.col}" font-size="11" font-weight="700">Q4 ~${g.q4}G / 原生 ~${g.fp8}G</text>
+      </g>`;
+    }).join('')}
+    <text x="${pL}" y="214" fill="${dim}" font-size="10.5">实心条 = 4-bit 量化体积 · 浅色条 = 官方原生权重体积 · 虚线 = 各类顶配硬件显存/内存天花板</text>
+  </svg>`;
+}
+
+// ==================== PAGE 3: CODING MODELS 3D POSITIONING ====================
+const CODING_MODELS = [
+  { id: 'ds_flash', name: 'DeepSeek-V4.1-Flash-1214', vendor: 'DeepSeek (国产)', open: true,  tb41: 61.1, inP: 0.30, outP: 1.20, local: '单机可跑 (¥3.8万–85万)', note: 'MIT 开源性价比孤岛：逼近 Gemini 4 Neon / GPT-6.2，价格仅御三家 1/10–1/15，且支持 1M 上下文与并行工具调用。', highlight: true },
+  { id: 'ds_pro',   name: 'DeepSeek-V4-Pro (1.6T)',   vendor: 'DeepSeek (国产)', open: true,  tb41: 62.5, inP: 1.32, outP: 3.96, local: '极重 (需 16 卡 / 1TB+)', note: 'MIT 开源 1.6T 旗舰，推理更深但本地硬件门槛翻倍，适合大厂集群或直接调 API。' },
+  { id: 'kimi_k31', name: 'Kimi K3.1 Pro',            vendor: 'Moonshot (国产)', open: true,  tb41: 66.0, inP: 2.00, outP: 10.0, local: '企业多卡集群', note: '国产 Coding Agent 领跑者，SWE-bench Pro 与 Terminal-Bench 4.1 逼近御三家旗舰，API 单价相对较高。' },
+  { id: 'qwen4',    name: 'Qwen4 Max',                vendor: 'Alibaba (国产)',  open: false, tb41: 60.0, inP: 1.50, outP: 4.50, local: '云端 API (另有开源系)', note: '阿里旗舰 MoE，1M 上下文与极低缓存命中价 ($0.075/1M)，中文与工程均衡。' },
+  { id: 'glm53',    name: 'GLM-5.3',                  vendor: '智谱 Z.ai (国产)', open: true,  tb41: 58.5, inP: 1.40, outP: 4.40, local: '企业多卡集群', note: '智谱最新旗舰，1M 上下文，性价比定位介于 DeepSeek 与 Kimi 之间。' },
+  { id: 'opus56',   name: 'Claude Opus 5.6',          vendor: 'Anthropic (御三家)', open: false, tb41: 70.3, inP: 4.00, outP: 20.0, local: '仅闭源云端 API', note: '复杂多文件重构与长链路 Agent 绝对天花板，价格约为 Flash-1214 的 15 倍。' },
+  { id: 'sonnet56', name: 'Claude Sonnet 5.6',        vendor: 'Anthropic (御三家)', open: false, tb41: 69.4, inP: 3.00, outP: 15.0, local: '仅闭源云端 API', note: '逼近 Opus 5.6 实力，当前闭源工程主力甜点。' },
+  { id: 'gpt63',    name: 'GPT-6.3 Astra',            vendor: 'OpenAI (御三家)',    open: false, tb41: 69.5, inP: 4.50, outP: 18.0, local: '仅闭源云端 API', note: 'Codex/终端执行顶级旗舰，与 Opus 5.6 争第一梯队。' },
+  { id: 'gpt62',    name: 'GPT-6.2 Sol',              vendor: 'OpenAI (御三家)',    open: false, tb41: 61.8, inP: 2.00, outP: 8.00, local: '仅闭源云端 API', note: 'OpenAI 低延迟高速档，得分与 Flash-1214 基本持平，价格约 6–7 倍。' },
+  { id: 'gem4c',    name: 'Gemini 4 Carbon',          vendor: 'Google (御三家)',    open: false, tb41: 64.5, inP: 2.50, outP: 10.0, local: '仅闭源云端 API', note: 'Google 高阶推理档，超长上下文与多模态代码库导航极强。' },
+  { id: 'gem4n',    name: 'Gemini 4 Neon',            vendor: 'Google (御三家)',    open: false, tb41: 61.2, inP: 1.25, outP: 5.00, local: '仅闭源云端 API', note: 'Google 均衡速度档，与 Flash-1214 几乎同分但价格高约 4 倍且闭源。' }
+].map(m => ({ ...m, blend: +(m.inP * 0.75 + m.outP * 0.25).toFixed(3) }));
+
+let codingFilter = 'all';
+let selectedCodingId = 'ds_flash';
+
+function setCodingFilter(f) {
+  codingFilter = f;
+  document.getElementById('codAllBtn').classList.toggle('active', f === 'all');
+  document.getElementById('codOpenBtn').classList.toggle('active', f === 'open');
+  document.getElementById('codClosedBtn').classList.toggle('active', f === 'closed');
+  renderPage3();
+}
+
+function selectCodingModel(id) { selectedCodingId = id; renderPage3(); }
+
+function renderPage3() {
+  const txt = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+  const dim = getComputedStyle(document.documentElement).getPropertyValue('--text-dim').trim();
+  const gridCol = getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
+
+  const flash = CODING_MODELS.find(m => m.id === 'ds_flash');
+  const visible = CODING_MODELS.filter(m => codingFilter === 'all' || (codingFilter === 'open' ? m.open : !m.open));
+
+  // Scatter SVG
+  const W = 720, H = 370, pL = 56, pR = 28, pT = 34, pB = 46;
+  const cW = W - pL - pR, cH = H - pT - pB;
+  const mapX = v => pL + ((Math.log10(Math.max(0.35, v)) - Math.log10(0.35)) / (Math.log10(11) - Math.log10(0.35))) * cW;
+  const mapY = v => pT + cH - ((v - 55) / (73 - 55)) * cH;
+
+  const xTicks = [0.5, 1, 2, 4, 8];
+  const yTicks = [56, 60, 64, 68, 72];
+  let grid = '';
+  xTicks.forEach(t => { const x = mapX(t); grid += `<line x1="${x}" y1="${pT}" x2="${x}" y2="${pT+cH}" stroke="${gridCol}" stroke-dasharray="3 4"/><text x="${x}" y="${H-18}" text-anchor="middle" fill="${dim}" font-size="10.5">$${t}/1M</text>`; });
+  yTicks.forEach(t => { const y = mapY(t); grid += `<line x1="${pL}" y1="${y}" x2="${W-pR}" y2="${y}" stroke="${gridCol}" stroke-dasharray="3 4"/><text x="${pL-8}" y="${y+3.5}" text-anchor="end" fill="${dim}" font-size="10.5">${t}%</text>`; });
+
+  const dots = visible.map(m => {
+    const cx = mapX(m.blend), cy = mapY(m.tb41);
+    const isSel = m.id === selectedCodingId;
+    const col = m.highlight ? '#34d399' : (m.open ? '#38bdf8' : '#fb923c');
+    const r = m.highlight ? 11.5 : 8.5;
+    const labelDy = m.id === 'gpt63' ? 18 : (m.id === 'gem4n' ? 17 : -13);
+    const anchor = cx < pL + 90 ? 'start' : (cx > W - 120 ? 'end' : 'middle');
+    const lx = anchor === 'start' ? cx + 14 : (anchor === 'end' ? cx - 10 : cx);
+    return `<g style="cursor:pointer" onclick="selectCodingModel('${m.id}')">
+      ${m.highlight ? `<circle cx="${cx}" cy="${cy}" r="20" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="4 4" class="flow-mid"/>` : ''}
+      ${isSel ? `<circle cx="${cx}" cy="${cy}" r="${r+6}" fill="none" stroke="#ffffff" stroke-width="2"/>` : ''}
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity="0.88" stroke="${isSel?'#fff':col}" stroke-width="1.8"/>
+      <text x="${lx}" y="${m.highlight ? cy - 16 : cy + labelDy}" text-anchor="${anchor}" fill="${m.highlight?'#34d399':(isSel?col:txt)}" font-size="${m.highlight?11:9.8}" font-weight="${m.highlight||isSel?800:600}">${m.highlight?'★ ':''}${m.name}</text>
+    </g>`;
+  }).join('');
+
+  document.getElementById('codingScatterWrap').innerHTML = `<svg viewBox="0 0 ${W} ${H}">
+    <!-- Sweet spot zone -->
+    <rect x="${pL}" y="${mapY(66)}" width="${mapX(1.2)-pL}" height="${mapY(58)-mapY(66)}" rx="10" fill="rgba(52,211,153,0.07)" stroke="rgba(52,211,153,0.3)" stroke-dasharray="4 4"/>
+    <text x="${pL+8}" y="${mapY(65.2)}" fill="#34d399" font-size="9.5" font-weight="700">高性价比开源孤岛</text>
+    ${grid}
+    <text x="${pL+cW/2}" y="${H-3}" text-anchor="middle" fill="${dim}" font-size="10.5">← 更便宜 ｜ API 综合单价（3:1 输入输出，对数）｜ 更贵 →</text>
+    <text x="15" y="${pT+cH/2}" text-anchor="middle" fill="${dim}" font-size="10.5" transform="rotate(-90 15 ${pT+cH/2})">Terminal-Bench 4.1 编码分 (%) →</text>
+    <g transform="translate(${pL+4}, 10)">
+      <circle cx="6" cy="4" r="6" fill="#34d399"/><text x="16" y="8" fill="#34d399" font-size="10.5" font-weight="800">★ 本站目标 V4.1-Flash-1214</text>
+      <circle cx="195" cy="4" r="5.5" fill="#38bdf8"/><text x="205" y="8" fill="${dim}" font-size="10.5">其他开源可部署</text>
+      <circle cx="315" cy="4" r="5.5" fill="#fb923c"/><text x="325" y="8" fill="${dim}" font-size="10.5">闭源御三家</text>
+    </g>
+    ${dots}
+  </svg>`;
+
+  // Right detail panel
+  const sel = CODING_MODELS.find(m => m.id === selectedCodingId) || flash;
+  const ratio = (sel.blend / flash.blend).toFixed(1);
+  const diffPt = (sel.tb41 - flash.tb41).toFixed(1);
+  document.getElementById('codingDetailWrap').innerHTML = `
+    <div class="info-card" style="border-color:${sel.highlight?'#34d399':(sel.open?'#38bdf8':'#fb923c')};">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span class="tag" style="--rc:${sel.open?'#38bdf8':'#fb923c'}">${sel.vendor}</span>
+        <span class="fid-badge ${sel.open?'fid-q4':'fid-no'}">${sel.open?'开源权重':'闭源 API'}</span>
+      </div>
+      <h3 style="font-size:1.08rem;">${sel.name}</h3>
+      <p>${sel.note}</p>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">Terminal-Bench 4.1</div><div class="kpi-val" style="color:var(--cyan);">${sel.tb41}%</div></div>
+      <div class="kpi"><div class="kpi-label">API 综合单价</div><div class="kpi-val" style="color:var(--amber);">$${sel.blend}/1M</div></div>
+      <div class="kpi"><div class="kpi-label">相对 Flash-1214 分差</div><div class="kpi-val" style="color:${diffPt>=0?'#34d399':'#fb7185'};">${sel.id==='ds_flash'?'基准 (0)':(diffPt>=0?'+':'')+diffPt+' pt'}</div></div>
+      <div class="kpi"><div class="kpi-label">相对 Flash-1214 价差</div><div class="kpi-val" style="color:var(--orange);">${sel.id==='ds_flash'?'1.0× (基准)':ratio+'×'}</div></div>
+    </div>
+    <div class="info-card">
+      <h3 style="color:var(--emerald);">🎯 为什么部署 V4.1-Flash-1214？</h3>
+      <p>它卡在 <b>「61% 梯队能力（追平 Gemini 4 Neon / GPT-6.2）」+「1/10 御三家价格」+「MIT 开源单机可跑」</b> 的唯一交汇点。复杂硬核重构仍可交给云端 Opus 5.6 / GPT-6.3，日常 80% 隐私编码与 Agent 任务本地 Flash-1214 就能扛住。</p>
+    </div>
+  `;
+
+  // Table
+  document.getElementById('codingTableBody').innerHTML = visible.map(m => `
+    <tr class="${m.id===selectedCodingId?'hl-row':''}" style="cursor:pointer" onclick="selectCodingModel('${m.id}')">
+      <td>${m.highlight?'★ ':''}${m.name}</td>
+      <td>${m.vendor} · ${m.open?'<b>开源</b>':'闭源'}</td>
+      <td><b>${m.tb41}%</b></td>
+      <td>$${m.inP.toFixed(2)} / $${m.outP.toFixed(2)}</td>
+      <td><b>$${m.blend.toFixed(2)}</b></td>
+      <td>${m.id==='ds_flash'?'1.0×':(m.blend/flash.blend).toFixed(1)+'×'}</td>
+      <td>${m.local}</td>
+    </tr>
+  `).join('');
+}
+
+function renderAll() {
+  if (currentPage === 'deploy') renderPage1();
+  else if (currentPage === 'analysis') renderPage2();
+  else renderPage3();
+}
+
+initPageFromUrl();
+renderPageVisibility();
 renderAll();
 </script>
 </body>
